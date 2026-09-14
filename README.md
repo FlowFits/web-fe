@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💻 FlowFits Web — Personal Trainer Dashboard
 
-## Getting Started
+<div align="center">
 
-First, run the development server:
+**Web Dashboard untuk Personal Trainer (PT) dalam Ekosistem FlowFits**  
+*Membantu pelatih memantau puluhan klien secara efisien, meninjau saran AI, dan menyesuaikan program kebugaran.*
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+[![Next.js](https://img.shields.io/badge/Next.js-14%2B-black.svg?style=flat&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-18%2B-61DAFB.svg?style=flat&logo=react)](https://react.dev)
+[![Supabase Auth](https://img.shields.io/badge/Auth-Supabase%20RLS-3ECF8E.svg?style=flat&logo=supabase)](https://supabase.com)
+[![Architecture](https://img.shields.io/badge/Architecture-App%20Router%20%2B%20Feature--First-blue.svg)]()
+[![License](https://img.shields.io/badge/License-Private-red.svg)]()
+
+</div>
+
+---
+
+## 📌 Tentang FlowFits Web Dashboard
+
+**FlowFits Web** dirancang khusus untuk memenuhi kebutuhan **Personal Trainer (Persona: Coach Alex, 28 thn)** yang mengelola lebih dari 20 klien aktif secara hibrida (tatap muka & online).
+
+### Masalah yang Diselesaikan:
+- **Client Monitoring Terpusat**: Menggantikan pencatatan manual via WhatsApp & Excel dengan dasbor analitik real-time.
+- **AI Weekly Plan Reviewer**: Memangkas waktu berjam-jam setiap akhir pekan dengan bantuan draf evaluasi otomatis dari Gemini API.
+- **Manual Intervention & Control Penuh**: Memberikan kendali penuh kepada pelatih untuk menyetujui langsung (*Approve & Send*) atau mengubah porsi/beban latihan (*Manual Override*) sebelum dikirim ke klien.
+
+---
+
+## 🏗️ Arsitektur & Struktur Direktori
+
+Aplikasi dibangun menggunakan **Next.js App Router** dengan pemisahan Server dan Client Components serta arsitektur **Feature-First**:
+
+```text
+web-fe/
+├── app/                 # Next.js App Router (Halaman & Layout)
+│   ├── (auth)/          # Rute login / autentikasi pelatih
+│   ├── dashboard/       # Halaman utama Client Overview
+│   ├── client/[id]/     # Halaman detail & grafik analitik klien
+│   ├── layout.js        # Root layout dengan provider & tema
+│   └── page.js          # Landing redirect ke login/dashboard
+├── components/          # Komponen UI bersama (Button, Table, Card, Modal)
+├── features/            # Modul fitur terisolasi (Logika, State, UI)
+│   ├── auth/            # Autentikasi Supabase & session guard
+│   ├── clients/         # Client list, filtering, indikator kepatuhan
+│   ├── analytics/       # Visualisasi grafik berat badan & log langkah
+│   └── ai-reviewer/     # Reviewer saran Gemini & form manual override
+├── services/            # Client HTTP fetch / Server Actions ke API Express.js
+├── public/              # Aset statis & logo
+├── package.json
+└── README.md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ⚡ Fitur Utama
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Autentikasi & Isolasi Sesi Pelatih
+- Login aman untuk Personal Trainer via **Supabase Auth**.
+- **Row Level Security (RLS)** memastikan pelatih hanya dapat melihat dan mengelola klien binaan masing-masing.
+- Redirect otomatis ke `/dashboard` saat token JWT aktif di *local storage*.
 
-## Learn More
+### 2. Client Overview Dashboard
+- Menampilkan seluruh klien aktif binaan PT dalam format Grid / Table.
+- **Indikator Kepatuhan Warna**:
+  - 🟢 **Hijau (On Track)**: Kepatuhan checklist log $\ge 80\%$.
+  - 🟡 **Kuning (Plateau)**: Mengalami stagnasi atau kepatuhan $50-79\%$.
+  - 🔴 **Merah (Need Attention)**: Kepatuhan $< 50\%$ atau tidak ada log $>3$ hari.
+- Fungsionalitas sortir cepat untuk memprioritaskan klien yang paling berisiko.
 
-To learn more about Next.js, take a look at the following resources:
+### 3. Client Detail & Visualisasi Analitik (`/client/[id]`)
+- **Grafik Fluktuasi Berat Badan**: Line chart membandingkan tren berat badan 7-30 hari terhadap target batas waktu.
+- **Grafik Kepatuhan Aktivitas**: Bar chart menampilkan target langkah (*steps*) dan tingkat penyelesaian checklist latihan harian.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. AI Suggestion Reviewer & Branching Decision
+- Menampilkan draf rekomendasi mingguan dari Gemini API (Pesan Motivasi/Evaluasi + Target Kalori/Latihan Baru).
+- **Alur Keputusan (Branching)**:
+  - **Jalur A (Approve & Send)**: PT menyetujui penuh draf AI $\rightarrow$ langsung dikirimkan ke aplikasi mobile klien.
+  - **Jalur B (Manual Override)**: Form interaktif untuk mengubah rekomendasi beban/gerakan jika klien mengalami cedera atau kondisi khusus, lalu disimpan dan dikirim.
+- **Push Notification Trigger**: Notifikasi langsung dikirim ke smartphone klien via Firebase Cloud Messaging.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 Memulai (Getting Started)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Prasyarat
+- Node.js `v18.x` atau lebih baru
+- NPM / Yarn / PNPM
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Instalasi & Menjalankan
+
+```bash
+# 1. Masuk ke direktori web-fe
+cd web-fe
+
+# 2. Pasang dependencies
+npm install
+
+# 3. Jalankan development server
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000) di browser untuk melihat antarmuka dashboard.
+
+### Environment Variables (`.env.local`)
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_SUPABASE_URL=https://<project-id>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
+
+---
+
+## 👥 Tim Pengembang
+
+Proyek ini dikembangkan oleh Tim Pengembang **FlowFits** (Frontend Web & Dashboard).
