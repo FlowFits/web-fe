@@ -1,0 +1,3 @@
+export default function Loading() {
+  return <main className="page-content" aria-label="Memuat halaman"><div className="skeleton" style={{ height: 20, width: 110 }} /><div className="skeleton" style={{ height: 44, width: "min(360px, 80%)", marginTop: 14 }} /><section className="metric-grid"><div className="skeleton" style={{ height: 132 }} /><div className="skeleton" style={{ height: 132 }} /><div className="skeleton" style={{ height: 132 }} /></section><section className="content-grid"><div className="skeleton" style={{ height: 300 }} /><div className="skeleton" style={{ height: 300 }} /></section></main>;
+}
