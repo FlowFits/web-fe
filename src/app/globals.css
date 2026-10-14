@@ -43,3 +43,220 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #12E6DF;
 }
+
+/* ===== FLOWFITS DESIGN TOKENS (Nada) ===== */
+
+:root {
+  --ff-bg: #17191a;
+  --ff-surface: #202324;
+  --ff-surface-raised: #303334;
+  --ff-primary: #12e6df;
+  --ff-primary-dark: #0f7c80;
+  --ff-text: #ffffff;
+  --ff-text-muted: #a1a1aa;
+  --ff-border: rgba(255, 255, 255, 0.1);
+
+  /* Typography */
+  --ff-font-sm: 0.875rem;
+  --ff-font-base: 1rem;
+  --ff-font-lg: 1.125rem;
+  --ff-heading-size: clamp(1.5rem, 3vw, 2.25rem);
+
+  /* Spacing */
+  --ff-space-1: 0.25rem;
+  --ff-space-2: 0.5rem;
+  --ff-space-3: 0.75rem;
+  --ff-space-4: 1rem;
+  --ff-space-6: 1.5rem;
+  --ff-space-8: 2rem;
+
+  --ff-page-padding: 1rem;
+  --ff-content-width: 80rem;
+}
+
+/* ===== REUSABLE LAYOUT ===== */
+
+.page-content {
+  width: 100%;
+  max-width: var(--ff-content-width);
+  margin-inline: auto;
+  padding-inline: var(--ff-page-padding);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ff-space-4);
+}
+
+.state-page {
+  display: flex;
+  min-height: 50vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ff-space-3);
+  padding: var(--ff-space-8);
+  text-align: center;
+}
+
+/* ===== SKELETON LOADING ===== */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  min-height: 1rem;
+  border-radius: 0.5rem;
+  background: var(--ff-surface-raised);
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: ff-skeleton-loading 1.5s infinite;
+  content: "";
+}
+
+@keyframes ff-skeleton-loading {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ===== TABLE RESPONSIVENESS ===== */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-wrapper table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+/* ===== TABLET: 768px ===== */
+
+@media (min-width: 768px) {
+  :root {
+    --ff-page-padding: 2rem;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== DESKTOP: 1280px ===== */
+
+@media (min-width: 1280px) {
+  :root {
+    --ff-page-padding: 2.5rem;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ===== ACCESSIBILITY ===== */
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* ===== DASHBOARD SHELL (interim — polish di modul visual) ===== */
+
+.dashboard-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.dashboard-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 16rem;
+  flex-shrink: 0;
+  border-right: 1px solid var(--ff-border);
+  background: var(--ff-surface);
+  padding: var(--ff-space-4);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-space-2);
+  margin-top: var(--ff-space-6);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-3);
+  border-radius: 0.5rem;
+  padding: var(--ff-space-3);
+  color: var(--ff-text-muted);
+  font-size: var(--ff-font-sm);
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ff-text);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-space-4);
+  border-bottom: 1px solid var(--ff-border);
+  padding: var(--ff-space-3) var(--ff-page-padding);
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-2);
+  flex: 1;
+  max-width: 24rem;
+}
+
+.search-box input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--ff-border);
+  background: var(--ff-surface-raised);
+  padding: var(--ff-space-2) var(--ff-space-3);
+  color: var(--ff-text);
+  font-size: var(--ff-font-sm);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-space-2);
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+}
