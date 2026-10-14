@@ -103,7 +103,7 @@ export default function Home() {
           </div>
 
           <Link
-            href="#features"
+            href="/login"
             className="rounded-full bg-[#12E6DF] px-5 py-2.5 text-sm font-bold text-[#101313] transition hover:bg-[#67F2ED]"
           >
             Get Started

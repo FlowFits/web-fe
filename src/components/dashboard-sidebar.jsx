@@ -1,21 +1,28 @@
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Brand } from "./brand";
 import {
-  BarChart3,
+  Dumbbell,
   LayoutDashboard,
+  LineChart,
   LogOut,
+  Salad,
   Settings,
-  Users,
+  Sparkles,
 } from "lucide-react";
 
 const navigation = [
-  { href: "/dashboard", label: "Ringkasan", Icon: LayoutDashboard },
-  { href: "/clients", label: "Klien", Icon: Users },
-  { href: "/analytics", label: "Analitik", Icon: BarChart3 },
-  { href: "/settings", label: "Pengaturan", Icon: Settings },
+  { href: "/dashboard", label: "Client Overview", Icon: LayoutDashboard },
+  { href: "/client-progress", label: "Client Progress", Icon: LineChart },
+  { href: "/ai-plan-reviewer", label: "AI Plan Reviewer", Icon: Sparkles },
+  { href: "/workout-library", label: "Workout Library", Icon: Dumbbell },
+  { href: "/nutrition-plans", label: "Nutrition & Plans", Icon: Salad },
+  { href: "/settings", label: "Settings & Profile", Icon: Settings },
 ];
 
 export function DashboardSidebar({ onNavigate }) {
+  const pathname = usePathname();
+
   return (
     <div className="flex h-full flex-col">
       <Brand />
@@ -30,7 +37,7 @@ export function DashboardSidebar({ onNavigate }) {
             key={href}
             href={href}
             onClick={onNavigate}
-            className="nav-link"
+            className={`nav-link${pathname === href ? " active" : ""}`}
           >
             <Icon className="icon" />
             <span>{label}</span>
