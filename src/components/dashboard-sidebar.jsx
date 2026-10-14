@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
+import { Brand } from "./brand";
 import { BarChart3, LayoutDashboard, LogOut, Settings, Users } from "lucide-react";
 
 const navigation = [{ href: "/dashboard", label: "Ringkasan", Icon: LayoutDashboard }, { href: "/clients", label: "Klien", Icon: Users }, { href: "/analytics", label: "Analitik", Icon: BarChart3 }, { href: "/settings", label: "Pengaturan", Icon: Settings }];

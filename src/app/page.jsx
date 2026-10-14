@@ -124,7 +124,7 @@ export default function Home() {
               </span>
             </div>
 
-            <h1 className="mt-7 max-w-3xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="mt-7 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
               Your Fitness Journey.
               <span className="block text-[#12E6DF]">
                 Made Personal.
