@@ -12,21 +12,21 @@ const menuItems = [
   "Settings & Profile",
 ];
 
+const metrics = [
+  { label: "Total Clients", value: "24", note: "Active clients", icon: "👥" },
+  { label: "Compliance Rate", value: "82.4%", note: "Overall rate", icon: "📈" },
+  { label: "Needs Attention", value: "4", note: "Require review", icon: "⚠️" },
+  { label: "Draft Plans", value: "3", note: "Awaiting approval", icon: "📋" },
+];
+
+const clients = [
+  { name: "Bima Sakti", workout: "4/5 sessions", compliance: 82, status: "Active" },
+  { name: "Tren Rukmana", workout: "3/5 sessions", compliance: 64, status: "Review" },
+  { name: "Laras Maharani", workout: "5/5 sessions", compliance: 96, status: "Active" },
+];
+
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const metrics = [
-    { label: "Total Clients", value: "24", note: "Active clients" },
-    { label: "Compliance Rate", value: "82.4%", note: "Overall rate" },
-    { label: "Needs Attention", value: "4", note: "Require review" },
-    { label: "Draft Plans", value: "3", note: "Awaiting approval" },
-  ];
-
-  const clients = [
-    ["Bima Sakti", "4/5 sessions", "82%", "Active"],
-    ["Tren Rukmana", "3/5 sessions", "64%", "Review"],
-    ["Laras Maharani", "5/5 sessions", "96%", "Active"],
-  ];
 
   return (
     <main className="min-h-screen bg-[var(--ff-bg)] text-white">
@@ -40,8 +40,8 @@ export default function DashboardPage() {
         )}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-white/10 bg-[#171b1b] p-5 transition-transform md:static md:translate-x-0 ${
-            menuOpen ? "translate-x-0" : "-translate-x-full"
+          className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-white/10 bg-[#171b1b] p-5 transition-transform md:sticky md:top-0 md:h-screen ${
+            menuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
           }`}
         >
           <div className="mb-10 text-xl font-bold">
@@ -75,7 +75,7 @@ export default function DashboardPage() {
         </aside>
 
         <section className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#101313]/95 px-4 py-4 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#17191a]/95 px-4 py-4 backdrop-blur md:px-8">
             <div className="flex items-center gap-3">
               <button
                 aria-label="Open navigation"
@@ -85,39 +85,29 @@ export default function DashboardPage() {
               >
                 ☰
               </button>
-
               <div>
-                <p className="text-xs text-gray-400">
-                  Personal Trainer Portal
-                </p>
-                <h1 className="text-lg font-bold md:text-xl">
-                  Client Overview
-                </h1>
+                <p className="text-xs text-gray-400">Personal Trainer Portal</p>
+                <h1 className="text-lg font-bold md:text-xl">Client Overview</h1>
               </div>
             </div>
-
             <div className="hidden text-right sm:block">
               <p className="text-sm font-medium">FlowFits</p>
               <p className="text-xs text-gray-400">Dashboard</p>
             </div>
           </header>
 
-          <div
-            className="page-content"
-            style={{
-              paddingTop: "var(--ff-space-6)",
-              paddingBottom: "var(--ff-space-8)",
-            }}
-          >
+          <div className="page-content py-6 md:py-8">
             <div className="mb-6">
-              <p className="text-sm text-[#12e6df]">OVERVIEW</p>
+              <p className="text-sm font-semibold tracking-widest text-[#12e6df]">
+                OVERVIEW
+              </p>
               <h2
                 className="mt-2 font-bold"
                 style={{ fontSize: "var(--ff-heading-size)" }}
               >
                 Client Overview & Compliance Monitoring
               </h2>
-              <p className="mt-2 text-sm leading-6 text-gray-400">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
                 Monitor client activity, workout compliance, and AI-generated
                 plan status in one place.
               </p>
@@ -127,27 +117,51 @@ export default function DashboardPage() {
               {metrics.map((metric) => (
                 <article
                   key={metric.label}
-                  className="min-w-0 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4"
+                  className="min-w-0 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 transition hover:border-[#12e6df]/40"
                 >
-                  <p className="text-sm text-gray-400">{metric.label}</p>
-                  <p className="my-3 text-3xl font-bold text-white">
-                    {metric.value}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm text-gray-400">{metric.label}</p>
+                    <span aria-hidden="true">{metric.icon}</span>
+                  </div>
+                  <p className="my-3 text-3xl font-bold">{metric.value}</p>
                   <p className="text-xs text-[#12e6df]">{metric.note}</p>
                 </article>
               ))}
             </div>
 
-            <section className="mt-6 rounded-xl border border-white/10 bg-[#1b2020] p-4 md:p-6">
-              <h2 className="text-lg font-bold">Client Compliance</h2>
-              <p className="mt-1 text-sm text-gray-400">
-                Client list and their current progress.
-              </p>
+            <section className="mt-6 rounded-xl border border-red-400/20 bg-red-400/5 p-4 md:p-5">
+              <div className="flex flex-wrap items-start gap-3">
+                <span className="text-xl" aria-hidden="true">⚠️</span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-semibold text-red-300">
+                    Clients Requiring Attention
+                  </h2>
+                  <p className="mt-1 text-sm leading-6 text-gray-400">
+                    4 clients need a compliance review. Check their progress
+                    and update their plans where necessary.
+                  </p>
+                </div>
+                <span className="rounded-full bg-red-400/10 px-3 py-1 text-xs font-semibold text-red-300">
+                  4 pending
+                </span>
+              </div>
+            </section>
+
+            <section className="mt-6 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-bold">Client Compliance</h2>
+                  <p className="mt-1 text-sm text-gray-400">
+                    Client list and their current progress.
+                  </p>
+                </div>
+                <span className="text-xs text-gray-500">3 sample clients</span>
+              </div>
 
               <div className="table-wrapper mt-5">
                 <table>
                   <thead>
-                    <tr className="border-b border-white/10 text-left text-sm text-gray-400">
+                    <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wide text-gray-400">
                       <th className="p-3">Client</th>
                       <th className="p-3">Workout</th>
                       <th className="p-3">Compliance</th>
@@ -157,21 +171,46 @@ export default function DashboardPage() {
                   <tbody>
                     {clients.map((client) => (
                       <tr
-                        key={client[0]}
+                        key={client.name}
                         className="border-b border-white/5 text-sm last:border-0"
                       >
-                        {client.map((value, index) => (
-                          <td
-                            key={index}
-                            className={`p-3 ${
-                              index === 2
-                                ? "font-semibold text-[#12e6df]"
-                                : "text-gray-300"
+                        <td className="whitespace-nowrap p-3 font-medium">
+                          {client.name}
+                        </td>
+                        <td className="whitespace-nowrap p-3 text-gray-400">
+                          {client.workout}
+                        </td>
+                        <td className="min-w-36 p-3">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className="h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-white/10"
+                              role="progressbar"
+                              aria-label={`${client.name} compliance`}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-valuenow={client.compliance}
+                            >
+                              <div
+                                className="h-full rounded-full bg-[#12e6df]"
+                                style={{ width: `${client.compliance}%` }}
+                              />
+                            </div>
+                            <span className="text-xs text-[#12e6df]">
+                              {client.compliance}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap p-3">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                              client.status === "Active"
+                                ? "bg-emerald-400/10 text-emerald-300"
+                                : "bg-amber-400/10 text-amber-300"
                             }`}
                           >
-                            {value}
-                          </td>
-                        ))}
+                            {client.status}
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -179,21 +218,54 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            <section className="mt-6 rounded-xl border border-white/10 bg-[#1b2020] p-4">
-              <h2 className="text-lg font-bold">AI Plan Drafts</h2>
-              <EmptyState
-                title="Belum Ada Draf Program AI"
-                description="Draf program AI akan muncul di sini."
-              />
-            </section>
+            <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <section className="min-w-0 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-5">
+                <h2 className="text-lg font-bold">AI Plan Drafts</h2>
+                <p className="mt-1 text-sm text-gray-400">
+                  Review AI-generated plans awaiting approval.
+                </p>
+                <EmptyState
+                  title="Belum Ada Draf Program AI"
+                  description="Draf program AI akan muncul di sini."
+                />
+              </section>
 
-            {/* Empty state: Workout Logs */}
-            <section className="mt-6 rounded-xl border border-white/10 bg-[#1b2020] p-4">
-              <h2 className="text-lg font-bold">Workout Logs</h2>
-              <EmptyState
-                title="Log Latihan Tidak Ditemukan"
-                description="Log latihan klien akan muncul di sini setelah tersedia."
-              />
+              <section className="min-w-0 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-5">
+                <h2 className="text-lg font-bold">Workout Logs</h2>
+                <p className="mt-1 text-sm text-gray-400">
+                  Recent client workout activity.
+                </p>
+                <EmptyState
+                  title="Log Latihan Tidak Ditemukan"
+                  description="Log latihan klien akan muncul di sini setelah tersedia."
+                />
+              </section>
+            </div>
+
+            <section className="mt-6 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-6">
+              <h2 className="text-lg font-bold">Compliance Insights</h2>
+              <p className="mt-1 text-sm text-gray-400">
+                Summary based on the sample client data shown above.
+              </p>
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-lg bg-white/[0.03] p-4">
+                  <p className="text-sm text-gray-400">Highest Compliance</p>
+                  <p className="mt-2 font-semibold">Laras Maharani</p>
+                  <p className="mt-1 text-sm text-[#12e6df]">96% compliance</p>
+                </div>
+                <div className="rounded-lg bg-white/[0.03] p-4">
+                  <p className="text-sm text-gray-400">Needs Review</p>
+                  <p className="mt-2 font-semibold">Tren Rukmana</p>
+                  <p className="mt-1 text-sm text-amber-300">64% compliance</p>
+                </div>
+                <div className="rounded-lg bg-white/[0.03] p-4">
+                  <p className="text-sm text-gray-400">Average Sample Rate</p>
+                  <p className="mt-2 text-2xl font-bold">80.7%</p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Calculated from 3 sample clients
+                  </p>
+                </div>
+              </div>
             </section>
           </div>
         </section>
