@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
 import {
   Dumbbell,
@@ -10,6 +12,7 @@ import {
   Settings,
   Sparkles,
 } from "lucide-react";
+import { logout, useUser } from "../lib/api";
 
 const navigation = [
   { href: "/dashboard", label: "Client Overview", Icon: LayoutDashboard },
@@ -22,6 +25,13 @@ const navigation = [
 
 export function DashboardSidebar({ onNavigate }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useUser();
+
+  async function handleLogout() {
+    await logout();
+    router.push("/login");
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -46,15 +56,16 @@ export function DashboardSidebar({ onNavigate }) {
       </nav>
 
       <div className="sidebar-profile">
-        <p className="text-sm font-semibold">Personal Trainer</p>
-        <p className="mt-1 text-xs text-gray-400">FlowFits Account</p>
-        <Link
-          href="/login"
+        <p className="text-sm font-semibold">{user?.full_name || "Personal Trainer"}</p>
+        <p className="mt-1 text-xs text-gray-400">{user?.email || "FlowFits Account"}</p>
+        <button
+          type="button"
+          onClick={handleLogout}
           className="logout-link"
           aria-label="Keluar"
         >
           <LogOut className="icon" />
-        </Link>
+        </button>
       </div>
     </div>
   );

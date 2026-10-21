@@ -439,6 +439,16 @@ body {
   margin-top: var(--ff-space-6);
 }
 
+.form-error {
+  margin: 0;
+  padding: var(--ff-space-3);
+  border-radius: var(--ff-radius-sm, 8px);
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #f87171;
+  font-size: var(--ff-font-sm);
+}
+
 .login-form > label {
   position: relative;
   display: flex;
