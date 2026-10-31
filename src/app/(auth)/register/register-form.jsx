@@ -12,8 +12,7 @@ import {
   UserRound,
   AlertCircle,
 } from "lucide-react";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+import { register } from "../../../lib/api";
 
 const CLIENT_RANGES = ["1 – 5", "6 – 20", "21 – 50", "50+"];
 const FOCUSES = [
@@ -61,34 +60,17 @@ export default function RegisterForm() {
     }
 
     setLoading(true);
-    const form = new FormData(e.currentTarget);
-
+    const form = e.currentTarget;
     try {
-      const res = await fetch(`${API_BASE}/api/v1/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName: form.get("name"),
-          email: form.get("email"),
-          password: form.get("password"),
-          role: "TRAINER",
-        }),
+      await register({
+        fullName: form.elements.name.value,
+        email: form.elements.email.value,
+        password: form.elements.password.value,
+        role: "TRAINER",
       });
-
-      const json = await res.json();
-
-      if (!res.ok) {
-        setError(json.message ?? "Gagal membuat akun. Coba lagi.");
-        return;
-      }
-
-      // Auto-login after register
-      sessionStorage.setItem("ff_token", json.data.token);
-      sessionStorage.setItem("ff_user", JSON.stringify(json.data.user));
-
       router.push("/dashboard");
-    } catch {
-      setError("Tidak dapat terhubung ke server. Coba lagi.");
+    } catch (err) {
+      setError(err.message || "Gagal membuat akun. Coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -103,7 +85,6 @@ export default function RegisterForm() {
         </div>
       )}
 
-      {/* Full name */}
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="reg-name">Nama Lengkap</label>
@@ -121,7 +102,6 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      {/* Email */}
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="reg-email">Email</label>
@@ -139,7 +119,6 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      {/* Password */}
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="reg-password">Kata Sandi</label>
@@ -166,7 +145,6 @@ export default function RegisterForm() {
             {showPassword ? <EyeOff className="icon" /> : <Eye className="icon" />}
           </button>
         </div>
-        {/* Password strength */}
         <div className="pw-strength">
           <div className="pw-strength-bars">
             {[1, 2, 3, 4].map((n) => (
@@ -180,7 +158,6 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      {/* Client range */}
       <fieldset className="auth-fieldset">
         <legend>Jumlah Klien yang Sedang Dibina</legend>
         <div className="auth-choice-grid">
@@ -193,7 +170,6 @@ export default function RegisterForm() {
         </div>
       </fieldset>
 
-      {/* Coaching focus */}
       <fieldset className="auth-fieldset">
         <legend>Fokus Coaching Utama</legend>
         <div className="auth-chips">
@@ -214,7 +190,6 @@ export default function RegisterForm() {
         </div>
       </fieldset>
 
-      {/* Terms */}
       <label className="auth-checkbox">
         <input
           type="checkbox"
@@ -234,7 +209,6 @@ export default function RegisterForm() {
         </span>
       </label>
 
-      {/* Submit */}
       <button
         type="submit"
         className="button button-primary auth-submit"

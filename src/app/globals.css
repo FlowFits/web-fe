@@ -483,7 +483,9 @@ body {
 }
 
 /* Error alert */
+.form-error,
 .auth-error {
+  margin: 0;
   display: flex;
   align-items: center;
   gap: var(--ff-space-2);
@@ -496,7 +498,9 @@ body {
 }
 
 /* Field */
+.login-form > label,
 .auth-field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ff-space-2);
