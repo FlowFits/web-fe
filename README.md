@@ -1,115 +1,284 @@
-# 💻 FlowFits Web — Personal Trainer Dashboard
+# FlowFits Web — Personal Trainer Dashboard
 
-<div align="center">
+**Web dashboard untuk Personal Trainer (PT) dalam ekosistem FlowFits.**
 
-**Web Dashboard untuk Personal Trainer (PT) dalam Ekosistem FlowFits**  
-*Membantu pelatih memantau puluhan klien secara efisien, meninjau saran AI, dan menyesuaikan program kebugaran.*
-
-[![Next.js](https://img.shields.io/badge/Next.js-14%2B-black.svg?style=flat&logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-18%2B-61DAFB.svg?style=flat&logo=react)](https://react.dev)
-[![Supabase Auth](https://img.shields.io/badge/Auth-Supabase%20RLS-3ECF8E.svg?style=flat&logo=supabase)](https://supabase.com)
-[![Architecture](https://img.shields.io/badge/Architecture-App%20Router%20%2B%20Feature--First-blue.svg)]()
-[![License](https://img.shields.io/badge/License-Private-red.svg)]()
-
-</div>
+FlowFits membantu Personal Trainer memantau perkembangan klien, melihat informasi kesehatan, meninjau rekomendasi program mingguan, dan mengelola akun melalui satu dashboard.
 
 ---
 
-## 📌 Tentang FlowFits Web Dashboard
+## 1. About FlowFits
 
-**FlowFits Web** dirancang khusus untuk memenuhi kebutuhan **Personal Trainer (Persona: Coach Alex, 28 thn)** yang mengelola lebih dari 20 klien aktif secara hibrida (tatap muka & online).
+FlowFits merupakan *Personalized Health & Workout Planner* yang dirancang untuk membantu pengguna mengelola aktivitas kebugaran bersama Personal Trainer.
 
-### Masalah yang Diselesaikan:
-- **Client Monitoring Terpusat**: Menggantikan pencatatan manual via WhatsApp & Excel dengan dasbor analitik real-time.
-- **AI Weekly Plan Reviewer**: Memangkas waktu berjam-jam setiap akhir pekan dengan bantuan draf evaluasi otomatis dari Gemini API.
-- **Manual Intervention & Control Penuh**: Memberikan kendali penuh kepada pelatih untuk menyetujui langsung (*Approve & Send*) atau mengubah porsi/beban latihan (*Manual Override*) sebelum dikirim ke klien.
+Aplikasi Web FlowFits berfokus pada kebutuhan Personal Trainer dalam memantau klien dan mengelola program latihan secara lebih terstruktur.
+
+### Tujuan Pengembangan
+
+- **Client Monitoring:** Menampilkan informasi klien dan perkembangan aktivitasnya.
+- **Progress Tracking:** Membantu pelatih memantau riwayat berat badan dan jumlah langkah klien.
+- **AI Plan Reviewer:** Menyediakan fitur untuk meninjau dan memberikan persetujuan atau perubahan pada weekly plan.
+- **Profile Management:** Memungkinkan pelatih memperbarui informasi profil dan mengelola sesi akun.
 
 ---
 
-## 🏗️ Arsitektur & Struktur Direktori
+## 2. Technology Stack
 
-Aplikasi dibangun menggunakan **Next.js App Router** dengan pemisahan Server dan Client Components serta arsitektur **Feature-First**:
+| Technology | Usage |
+|---|---|
+| Next.js 16 | Web framework dan App Router |
+| React 19 | UI development |
+| JavaScript (JSX) | Application development |
+| Tailwind CSS 4 | Styling dan responsive layout |
+| Lucide React | Interface icons |
+| Express.js API | Backend communication |
+| JWT | API authentication |
+| HTTP-only Cookie | Server-side session access |
+
+---
+
+## 3. Main Features
+
+### 3.1 Authentication
+
+Fitur autentikasi digunakan untuk mengelola akses pengguna ke dashboard FlowFits.
+
+Fitur yang tersedia:
+- Login menggunakan email dan password.
+- Register akun.
+- Menyimpan token autentikasi pada browser.
+- Menyinkronkan sesi dengan HTTP-only cookie.
+- Logout dan penghapusan sesi.
+
+### 3.2 Client Overview Dashboard
+
+Dashboard menyediakan ringkasan informasi klien dan weekly plan yang dikelola oleh Personal Trainer.
+
+Fitur yang tersedia:
+- Menampilkan daftar klien.
+- Menampilkan ringkasan informasi klien.
+- Menampilkan weekly plan.
+- Menyediakan ringkasan aktivitas pada dashboard.
+
+### 3.3 Client Management
+
+Halaman Clients digunakan untuk melihat daftar klien dan membuka informasi setiap klien.
+
+Halaman detail klien menampilkan:
+- Informasi akun klien.
+- Health profile.
+- Ringkasan statistik aktivitas.
+- Riwayat weekly plan.
+
+### 3.4 Client Progress
+
+Fitur Client Progress digunakan untuk memantau perkembangan klien berdasarkan data yang tercatat.
+
+Informasi yang ditampilkan:
+- Berat badan terakhir yang tercatat.
+- Total langkah.
+- Rata-rata langkah harian.
+- Jumlah hari dengan catatan aktivitas.
+- Grafik riwayat berat badan.
+- Grafik jumlah langkah harian.
+- Tabel riwayat berdasarkan tanggal.
+
+Data progress diambil dari backend dengan rentang waktu 30 hari.
+
+### 3.5 AI Plan Reviewer
+
+AI Plan Reviewer memungkinkan Personal Trainer meninjau weekly plan sebelum digunakan oleh klien.
+
+Fitur yang tersedia:
+
+**Approve Plan**
+- Menyetujui weekly plan dengan status DRAFT.
+- Mengirimkan perubahan status melalui backend.
+
+**Manual Override**
+- Memperbarui pesan evaluasi.
+- Memperbarui data rekomendasi melalui input JSON.
+- Menyimpan perubahan weekly plan melalui backend.
+
+### 3.6 Settings & Profile
+
+Halaman Settings digunakan untuk mengelola informasi akun Personal Trainer.
+
+Fitur yang tersedia:
+- Memperbarui nama lengkap.
+- Memperbarui avatar URL.
+- Melihat email akun.
+- Melihat role akun.
+- Logout dari aplikasi.
+
+---
+
+## 4. Application Routes
+
+| Route | Description |
+|---|---|
+| `/` | Landing page |
+| `/login` | Login |
+| `/register` | Registration |
+| `/dashboard` | Client overview dashboard |
+| `/clients` | Client list |
+| `/clients/[id]` | Client detail |
+| `/users` | User management |
+| `/client-progress` | Client progress monitoring |
+| `/ai-plan-reviewer` | Weekly plan review |
+| `/settings` | Profile and account settings |
+| `/analytics` | Analytics page |
+
+---
+
+## 5. Project Structure
+
+Project menggunakan Next.js App Router dengan pemisahan Server Components dan Client Components.
 
 ```text
 web-fe/
-├── app/                 # Next.js App Router (Halaman & Layout)
-│   ├── (auth)/          # Rute login / autentikasi pelatih
-│   ├── dashboard/       # Halaman utama Client Overview
-│   ├── client/[id]/     # Halaman detail & grafik analitik klien
-│   ├── layout.js        # Root layout dengan provider & tema
-│   └── page.js          # Landing redirect ke login/dashboard
-├── components/          # Komponen UI bersama (Button, Table, Card, Modal)
-├── features/            # Modul fitur terisolasi (Logika, State, UI)
-│   ├── auth/            # Autentikasi Supabase & session guard
-│   ├── clients/         # Client list, filtering, indikator kepatuhan
-│   ├── analytics/       # Visualisasi grafik berat badan & log langkah
-│   └── ai-reviewer/     # Reviewer saran Gemini & form manual override
-├── services/            # Client HTTP fetch / Server Actions ke API Express.js
-├── public/              # Aset statis & logo
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   └── register/
+│   │   ├── (dashboard)/
+│   │   │   ├── ai-plan-reviewer/
+│   │   │   ├── clients/
+│   │   │   │   └── [id]/
+│   │   │   ├── client-progress/
+│   │   │   ├── dashboard/
+│   │   │   ├── settings/
+│   │   │   └── users/
+│   │   └── api/
+│   │       └── session/
+│   ├── components/
+│   ├── features/
+│   └── lib/
+│       ├── api.js
+│       └── server-api.js
+├── public/
 ├── package.json
 └── README.md
 ```
 
----
+### Architecture
 
-## ⚡ Fitur Utama
+**Server Components**
+- Mengambil data langsung dari backend.
+- Menangani proses pengambilan data halaman.
+- Mengurangi kebutuhan pengambilan data melalui client-side effects.
 
-### 1. Autentikasi & Isolasi Sesi Pelatih
-- Login aman untuk Personal Trainer via **Supabase Auth**.
-- **Row Level Security (RLS)** memastikan pelatih hanya dapat melihat dan mengelola klien binaan masing-masing.
-- Redirect otomatis ke `/dashboard` saat token JWT aktif di *local storage*.
+**Client Components**
+- Menangani interaksi pengguna.
+- Mengelola input dan form.
+- Menangani perubahan state pada interface.
 
-### 2. Client Overview Dashboard
-- Menampilkan seluruh klien aktif binaan PT dalam format Grid / Table.
-- **Indikator Kepatuhan Warna**:
-  - 🟢 **Hijau (On Track)**: Kepatuhan checklist log $\ge 80\%$.
-  - 🟡 **Kuning (Plateau)**: Mengalami stagnasi atau kepatuhan $50-79\%$.
-  - 🔴 **Merah (Need Attention)**: Kepatuhan $< 50\%$ atau tidak ada log $>3$ hari.
-- Fungsionalitas sortir cepat untuk memprioritaskan klien yang paling berisiko.
-
-### 3. Client Detail & Visualisasi Analitik (`/client/[id]`)
-- **Grafik Fluktuasi Berat Badan**: Line chart membandingkan tren berat badan 7-30 hari terhadap target batas waktu.
-- **Grafik Kepatuhan Aktivitas**: Bar chart menampilkan target langkah (*steps*) dan tingkat penyelesaian checklist latihan harian.
-
-### 4. AI Suggestion Reviewer & Branching Decision
-- Menampilkan draf rekomendasi mingguan dari Gemini API (Pesan Motivasi/Evaluasi + Target Kalori/Latihan Baru).
-- **Alur Keputusan (Branching)**:
-  - **Jalur A (Approve & Send)**: PT menyetujui penuh draf AI $\rightarrow$ langsung dikirimkan ke aplikasi mobile klien.
-  - **Jalur B (Manual Override)**: Form interaktif untuk mengubah rekomendasi beban/gerakan jika klien mengalami cedera atau kondisi khusus, lalu disimpan dan dikirim.
-- **Push Notification Trigger**: Notifikasi langsung dikirim ke smartphone klien via Firebase Cloud Messaging.
+**Server Actions**
+- Menangani proses approve dan override weekly plan.
+- Menghubungkan interaksi form dengan backend.
+- Memperbarui data halaman setelah aksi berhasil.
 
 ---
 
-## 🚀 Memulai (Getting Started)
+## 6. Getting Started
 
-### Prasyarat
-- Node.js `v18.x` atau lebih baru
-- NPM / Yarn / PNPM
+### Prerequisites
 
-### Instalasi & Menjalankan
+- Node.js yang kompatibel dengan Next.js 16.
+- NPM.
+- Backend FlowFits yang sudah berjalan.
+
+### Installation
+
+Clone repository:
 
 ```bash
-# 1. Masuk ke direktori web-fe
+git clone <repository-url>
+```
+
+Masuk ke direktori project:
+
+```bash
 cd web-fe
+```
 
-# 2. Pasang dependencies
+Install dependencies:
+
+```bash
 npm install
+```
 
-# 3. Jalankan development server
+### Environment Variables
+
+Buat file `.env.local` pada root project:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
+API_URL=http://localhost:5000/api/v1
+```
+
+Kedua environment variable digunakan untuk mengatur alamat backend:
+- `NEXT_PUBLIC_API_URL` digunakan oleh API client pada browser.
+- `API_URL` digunakan oleh server-side API client.
+
+Sesuaikan alamat tersebut dengan konfigurasi backend yang digunakan.
+
+### Run Development Server
+
+```bash
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000) di browser untuk melihat antarmuka dashboard.
+Buka aplikasi melalui:
 
-### Environment Variables (`.env.local`)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
-NEXT_PUBLIC_SUPABASE_URL=https://<project-id>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```text
+http://localhost:3000
+```
+
+### Production Build
+
+Untuk membuat production build:
+
+```bash
+npm run build
+```
+
+Untuk menjalankan production server:
+
+```bash
+npm run start
 ```
 
 ---
 
-## 👥 Tim Pengembang
+## 7. Screenshots
 
-Proyek ini dikembangkan oleh Tim Pengembang **FlowFits** (Frontend Web & Dashboard).
+### 1. Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### 2. Clients
+![Clients](docs/screenshots/clients.png)
+
+### 3. Client Detail
+![Client Detail](docs/screenshots/client-detail.png)
+
+### 4. Client Progress
+![Client Progress](docs/screenshots/client-progress.png)
+
+### 5. AI Plan Reviewer
+![AI Plan Reviewer](docs/screenshots/ai-plan-reviewer.png)
+
+### 6. Settings
+![Settings](docs/screenshots/settings.png)
+
+---
+
+## 8. Development Team
+
+FlowFits dikembangkan sebagai proyek kolaboratif dengan pembagian tugas pada pengembangan frontend web, mobile application, backend, dan integrasi sistem.
+
+**Project:** FlowFits — Personalized Health & Workout Planner
+
+**Platform:** Web Application
+
+**Frontend:** Web Dashboard for Personal Trainers
