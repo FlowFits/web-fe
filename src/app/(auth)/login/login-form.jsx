@@ -21,7 +21,7 @@ export default function LoginForm() {
     const email = form.elements.email.value;
     const password = form.elements.password.value;
     try {
-      await login(email, password);
+      await login(email, password, remember);
       router.push("/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");
