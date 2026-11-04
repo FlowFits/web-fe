@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { serverGet } from "../../../lib/server-api";
+import ClientInviteManager from "./client-invite-manager";
 
 export default async function ClientsPage() {
   let clients = [];
@@ -23,12 +24,14 @@ export default async function ClientsPage() {
 
   return (
     <>
-      <section className="page-heading">
+      <section className="page-heading flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="eyebrow">KLIEN</p>
           <h1>Semua klien</h1>
           <p>Daftar klien yang sedang Anda bina.</p>
         </div>
+
+        <ClientInviteManager />
       </section>
 
       <section className="panel client-list" aria-live="polite">
@@ -42,7 +45,7 @@ export default async function ClientsPage() {
         {!error && clients.length === 0 && (
           <div className="state-card">
             <h2>Belum ada klien</h2>
-            <p>Klien yang terdaftar akan muncul di halaman ini.</p>
+            <p>Gunakan tombol &quot;+ Undang Klien&quot; di atas untuk menambahkan klien ke daftar binaan Anda.</p>
           </div>
         )}
 

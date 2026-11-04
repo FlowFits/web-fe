@@ -11,6 +11,7 @@ import {
   Sparkles,
   UserRound,
   Users,
+  Utensils,
 } from "lucide-react";
 import { logout, useUser } from "../lib/api";
 
@@ -18,6 +19,7 @@ const navigation = [
   { href: "/dashboard", label: "Client Overview", Icon: LayoutDashboard },
   { href: "/clients", label: "Clients", Icon: Users },
   { href: "/users", label: "Users", Icon: UserRound },
+  { href: "/nutrition-plans", label: "Nutrition & Macros", Icon: Utensils },
   { href: "/client-progress", label: "Client Progress", Icon: LineChart },
   { href: "/ai-plan-reviewer", label: "AI Plan Reviewer", Icon: Sparkles },
   { href: "/settings", label: "Settings & Profile", Icon: Settings },
