@@ -19,22 +19,23 @@ export default function SettingsForm() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const currentUser = getUser();
-
-    if (currentUser) {
-      setUser(currentUser);
-      setFullName(
-        currentUser.fullName ||
-          currentUser.full_name ||
-          currentUser.name ||
-          ""
-      );
-      setAvatarUrl(
-        currentUser.avatarUrl || currentUser.avatar_url || ""
-      );
-    }
-
-    setLoading(false);
+    const timer = setTimeout(() => {
+      const currentUser = getUser();
+      if (currentUser) {
+        setUser(currentUser);
+        setFullName(
+          currentUser.fullName ||
+            currentUser.full_name ||
+            currentUser.name ||
+            ""
+        );
+        setAvatarUrl(
+          currentUser.avatarUrl || currentUser.avatar_url || ""
+        );
+      }
+      setLoading(false);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   async function handleSave(event) {

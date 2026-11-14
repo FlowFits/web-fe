@@ -193,6 +193,82 @@ export async function logout() {
   }
 }
 
+// ==================== OTP & PASSWORD RESET ====================
+
+export async function sendOtp(email, type = "forget-password") {
+  return api("/auth/otp/send", {
+    method: "POST",
+    body: { email, type },
+  });
+}
+
+export async function verifyOtp(email, otp, type = "forget-password") {
+  return api("/auth/otp/verify", {
+    method: "POST",
+    body: { email, otp, type },
+  });
+}
+
+export async function resetPassword(email, otp, newPassword) {
+  return api("/auth/reset-password", {
+    method: "POST",
+    body: { email, otp, newPassword },
+  });
+}
+
+// ==================== CUSTOM MEALS ====================
+
+export async function createCustomMeal(data) {
+  return api("/custom-meals", {
+    method: "POST",
+    body: data,
+  });
+}
+
+export async function fetchCustomMeals(clientId, date) {
+  const query = new URLSearchParams();
+  if (clientId) query.set("clientId", clientId);
+  if (date) query.set("date", date);
+  const qStr = query.toString();
+  return api(qStr ? `/custom-meals?${qStr}` : "/custom-meals");
+}
+
+export async function deleteCustomMeal(id) {
+  return api(`/custom-meals/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+// ==================== TODAY AGGREGATE ====================
+
+export async function fetchToday(clientId, date) {
+  const query = new URLSearchParams();
+  if (clientId) query.set("clientId", clientId);
+  if (date) query.set("date", date);
+  const qStr = query.toString();
+  return api(qStr ? `/today?${qStr}` : "/today");
+}
+
+// ==================== TRAINER INVITES ====================
+
+export async function createTrainerInvite(clientEmail) {
+  return api("/trainer/invites", {
+    method: "POST",
+    body: { clientEmail },
+  });
+}
+
+export async function fetchTrainerInvites() {
+  return api("/trainer/invites");
+}
+
+export async function acceptInvite(inviteCode) {
+  return api("/invites/accept", {
+    method: "POST",
+    body: { inviteCode },
+  });
+}
+
 function subscribe() {
   return () => {};
 }
