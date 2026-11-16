@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, AlertCircle, CheckCircle2, KeyRound, LockKeyhole, Mail } from "lucide-react";
 import { sendOtp, resetPassword } from "../../../lib/api";
@@ -12,7 +12,7 @@ export default function ForgotPasswordForm() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [debugOtp, setDebugOtp] = useState("");
+  const [resendIn, setResendIn] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -29,14 +29,38 @@ export default function ForgotPasswordForm() {
 
     setLoading(true);
     try {
-      const res = await sendOtp(email);
-      if (res?.data?.debugOtp) {
-        setDebugOtp(res.data.debugOtp);
-      }
+      await sendOtp(email);
       setSuccessMsg("Kode OTP 6-digit telah dikirim ke email Anda.");
+      setResendIn(60);
       setStep(2);
     } catch (err) {
-      setError(err.message || "Gagal mengirim kode OTP. Pastikan email terdaftar.");
+      setError(err.message || "Gagal mengirim kode OTP. Coba lagi.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (resendIn <= 0) return undefined;
+
+    const timer = setInterval(() => {
+      setResendIn((value) => (value <= 1 ? 0 : value - 1));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [resendIn]);
+
+  async function handleResendOtp() {
+    setError("");
+    setSuccessMsg("");
+    setLoading(true);
+
+    try {
+      await sendOtp(email);
+      setSuccessMsg("Kode OTP baru telah dikirim.");
+      setResendIn(60);
+    } catch (err) {
+      setError(err.message || "Gagal mengirim ulang kode OTP.");
     } finally {
       setLoading(false);
     }
@@ -52,8 +76,8 @@ export default function ForgotPasswordForm() {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setError("Kata sandi minimal 6 karakter.");
+    if (newPassword.length < 8) {
+      setError("Kata sandi minimal 8 karakter.");
       return;
     }
 
@@ -132,22 +156,26 @@ export default function ForgotPasswordForm() {
         </div>
       )}
 
-      {debugOtp && (
-        <div className="rounded-xl border border-[#12E6DF]/30 bg-[#12E6DF]/10 p-3 text-xs text-[#12E6DF]">
-          💡 <strong>Dev Mode OTP:</strong> {debugOtp} (Gunakan kode ini untuk verifikasi)
-        </div>
-      )}
-
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="reset-otp">Kode OTP (6 Digit)</label>
-          <button
-            type="button"
-            className="text-xs text-gray-400 hover:text-white"
-            onClick={() => setStep(1)}
-          >
-            Ganti Email
-          </button>
+          <span className="flex items-center gap-3">
+            <button
+              type="button"
+              className="text-xs text-gray-400 hover:text-white disabled:opacity-50"
+              onClick={handleResendOtp}
+              disabled={loading || resendIn > 0}
+            >
+              {resendIn > 0 ? `Kirim ulang (${resendIn}s)` : "Kirim ulang kode"}
+            </button>
+            <button
+              type="button"
+              className="text-xs text-gray-400 hover:text-white"
+              onClick={() => setStep(1)}
+            >
+              Ganti Email
+            </button>
+          </span>
         </div>
         <div className="auth-input-wrap">
           <KeyRound className="auth-input-icon" />
@@ -175,7 +203,7 @@ export default function ForgotPasswordForm() {
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Minimal 6 karakter"
+            placeholder="Minimal 8 karakter"
             required
           />
         </div>
