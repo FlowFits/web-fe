@@ -9,11 +9,18 @@ export default function RegisterPage() {
       <div className="auth-card auth-card--wide">
         <p className="auth-eyebrow">BUAT AKUN PELATIH</p>
         <h1 className="auth-heading">Mulai Kelola Klien Anda</h1>
-        <p className="auth-subtext">Daftarkan akun untuk mengakses dashboard pelatih FlowFits.</p>
+        <p className="auth-subtext">
+          Halaman ini khusus untuk personal trainer. Klien tidak perlu mendaftar
+          di web — akun klien dibuat di aplikasi mobile FlowFits.
+        </p>
         <RegisterForm />
         <p className="auth-switch">
-          Sudah punya akun?{" "}
+          Sudah punya akun trainer?{" "}
           <Link href="/login">Masuk ke Portal PT</Link>
+        </p>
+        <p className="auth-switch auth-switch--muted">
+          Kamu seorang klien?{" "}
+          <Link href="/get-started">Mulai lewat aplikasi mobile</Link>
         </p>
       </div>
     </section>
