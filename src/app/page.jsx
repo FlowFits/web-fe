@@ -256,15 +256,6 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="absolute -bottom-6 -left-3 hidden w-48 rounded-2xl border border-white/10 bg-[#202324] p-3 shadow-xl sm:-left-8 sm:block">
-              <p className="text-[10px] uppercase tracking-wider text-gray-500">
-                Trainer dashboard
-              </p>
-              <p className="mt-1 text-sm font-bold">12 active clients</p>
-              <p className="mt-0.5 text-[11px] text-[#12E6DF]">
-                87% compliance
-              </p>
-            </div>
           </div>
         </div>
       </section>
