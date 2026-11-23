@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import EmptyState from "../../../components/empty-state";
@@ -22,10 +23,40 @@ const statusClass = {
   red: "bg-red-400/10 text-red-300",
 };
 
+// Format tanggal dari database tanpa mengubah tanggal karena timezone.
+function formatWorkoutDate(value) {
+  if (!value) return "-";
+
+  const datePart = String(value).slice(0, 10);
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+    const [year, month, day] = datePart.split("-");
+    return `${day}/${month}/${year}`;
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleDateString("id-ID");
+}
+
+// Mengakomodasi nilai boolean maupun angka dari database.
+function isWorkoutCompleted(value) {
+  return (
+    value === true ||
+    value === 1 ||
+    value === "1" ||
+    value === "true"
+  );
+}
+
 export default async function DashboardPage() {
   let clients = [];
   let draftPlans = [];
+  let recentWorkoutLogs = [];
   let error = "";
+  let workoutLogsError = false;
 
   try {
     const [clientsResponse, plansResponse] = await Promise.all([
@@ -46,6 +77,66 @@ export default async function DashboardPage() {
     }
 
     error = err.message || "Gagal memuat data dashboard.";
+  }
+
+  // Mengambil workout logs berdasarkan daily logs masing-masing klien.
+  if (!error && clients.length > 0) {
+    const clientsWithId = clients.filter(
+      (client) => client.client_id ?? client.id
+    );
+
+    const workoutLogResults = await Promise.allSettled(
+      clientsWithId.map(async (client) => {
+        const clientId = client.client_id ?? client.id;
+
+        const response = await serverGet(
+          `/daily-logs?clientId=${encodeURIComponent(clientId)}&days=7`
+        );
+
+        const dailyLogs = response?.data?.dailyLogs ?? [];
+
+        return dailyLogs.flatMap((dailyLog) => {
+          const workoutLogs = Array.isArray(dailyLog.workoutLogs)
+            ? dailyLog.workoutLogs
+            : [];
+
+          return workoutLogs.map((workout) => ({
+            ...workout,
+            clientId,
+            clientName:
+              client.client_name ||
+              client.client_email ||
+              "Client",
+            logDate:
+              dailyLog.log_date ??
+              dailyLog.date ??
+              workout.completed_at,
+          }));
+        });
+      })
+    );
+
+    const allWorkoutLogs = [];
+
+    for (const result of workoutLogResults) {
+      if (result.status === "fulfilled") {
+        allWorkoutLogs.push(...result.value);
+      } else {
+        if (result.reason?.status === 401) {
+          redirect("/login");
+        }
+
+        workoutLogsError = true;
+      }
+    }
+
+    recentWorkoutLogs = allWorkoutLogs
+      .sort((a, b) =>
+        String(b.logDate ?? "").localeCompare(
+          String(a.logDate ?? "")
+        )
+      )
+      .slice(0, 6);
   }
 
   const totalClients = clients.length;
@@ -352,10 +443,79 @@ export default async function DashboardPage() {
             Recent client workout activity.
           </p>
 
-          <EmptyState
-            title="Log Latihan Tidak Ditemukan"
-            description="Log latihan klien akan muncul di sini setelah tersedia."
-          />
+          {recentWorkoutLogs.length === 0 ? (
+            <EmptyState
+              title="Log Latihan Tidak Ditemukan"
+              description={
+                workoutLogsError
+                  ? "Sebagian data log latihan tidak dapat dimuat. Periksa koneksi backend dan akses data klien."
+                  : "Log latihan klien akan muncul di sini setelah tersedia."
+              }
+            />
+          ) : (
+            <ul className="mt-4 space-y-2">
+              {recentWorkoutLogs.map((workout, index) => {
+                const completed = isWorkoutCompleted(
+                  workout.is_completed
+                );
+
+                return (
+                  <li
+                    key={
+                      workout.id ||
+                      `${workout.clientId}-${workout.workout_item_id}-${index}`
+                    }
+                    className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/clients/${workout.clientId}`}
+                          className="font-semibold hover:text-[#12e6df]"
+                        >
+                          {workout.clientName}
+                        </Link>
+
+                        <p className="mt-1 font-medium">
+                          {workout.exercise_name || "Workout"}
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-400">
+                          {formatWorkoutDate(workout.logDate)}
+                        </p>
+
+                        <p className="mt-1 text-xs text-gray-500">
+                          {workout.sets != null
+                            ? `${workout.sets} sets`
+                            : ""}
+                          {workout.sets != null &&
+                          workout.reps != null
+                            ? " · "
+                            : ""}
+                          {workout.reps != null
+                            ? `${workout.reps} reps`
+                            : ""}
+                          {workout.recommended_weight != null
+                            ? ` · Recommended weight: ${workout.recommended_weight}`
+                            : ""}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                          completed
+                            ? "bg-emerald-400/10 text-emerald-300"
+                            : "bg-amber-400/10 text-amber-300"
+                        }`}
+                      >
+                        {completed ? "Completed" : "Not Completed"}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       </div>
 

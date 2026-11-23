@@ -1,5 +1,7 @@
+
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
@@ -9,11 +11,17 @@ import {
   LogOut,
   Settings,
   Sparkles,
+  UserRound,
+  Users,
+  Utensils,
 } from "lucide-react";
-import { logout, useUser } from "../lib/api";
+import { fetchMe, logout, useUser } from "../lib/api";
 
 const navigation = [
   { href: "/dashboard", label: "Client Overview", Icon: LayoutDashboard },
+  { href: "/clients", label: "Clients", Icon: Users },
+  { href: "/users", label: "Users", Icon: UserRound },
+  { href: "/nutrition-plans", label: "Nutrition & Macros", Icon: Utensils },
   { href: "/client-progress", label: "Client Progress", Icon: LineChart },
   { href: "/ai-plan-reviewer", label: "AI Plan Reviewer", Icon: Sparkles },
   { href: "/settings", label: "Settings & Profile", Icon: Settings },
@@ -22,7 +30,27 @@ const navigation = [
 export function DashboardSidebar({ onNavigate }) {
   const pathname = usePathname();
   const router = useRouter();
-  const user = useUser();
+  const cachedUser = useUser();
+
+  const [user, setUser] = useState(cachedUser);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchMe()
+      .then((freshUser) => {
+        if (isMounted && freshUser) {
+          setUser(freshUser);
+        }
+      })
+      .catch((error) => {
+        console.error("Gagal mengambil profil user:", error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   async function handleLogout() {
     await logout();

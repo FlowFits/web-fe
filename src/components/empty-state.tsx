@@ -1,12 +1,4 @@
-type EmptyStateProps = {
-  title: string;
-  description: string;
-};
-
-export default function EmptyState({
-  title,
-  description,
-}: EmptyStateProps) {
+export default function EmptyState({ title, description }) {
   return (
     <section className="state-page" aria-live="polite">
       <div

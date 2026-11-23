@@ -73,7 +73,7 @@ export default function Home() {
 
             <div>
               <p className="text-lg font-bold leading-none">FlowFits</p>
-              <p className="mt-1 text-[10px] tracking-wide text-gray-500">
+              <p className="mt-1 font-mono text-[10px] tracking-wide text-gray-500">
                 Better Plan, Healthier You
               </p>
             </div>
@@ -103,7 +103,7 @@ export default function Home() {
           </div>
 
           <Link
-            href="#features"
+            href="/login"
             className="rounded-full bg-[#12E6DF] px-5 py-2.5 text-sm font-bold text-[#101313] transition hover:bg-[#67F2ED]"
           >
             Get Started
@@ -119,7 +119,7 @@ export default function Home() {
           <div>
             <div className="inline-flex items-center rounded-full border border-[#0F7C80] bg-[#0F7C80]/10 px-4 py-2">
               <span className="mr-2 h-2 w-2 rounded-full bg-[#12E6DF]" />
-              <span className="text-xs font-semibold tracking-wider text-[#12E6DF]">
+              <span className="font-mono text-xs font-semibold tracking-wider text-[#12E6DF]">
                 PERSONALIZED FITNESS PLATFORM
               </span>
             </div>
@@ -160,11 +160,11 @@ export default function Home() {
               {/* Preview Header */}
               <div className="mb-5 flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500">Today&apos;s Target</p>
+                  <p className="font-mono text-xs text-gray-500">Today&apos;s Target</p>
                   <h2 className="mt-1 text-xl font-bold">Your Progress</h2>
                 </div>
 
-                <div className="flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-[#12E6DF] text-sm font-bold text-[#12E6DF]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-[#12E6DF] font-mono text-sm font-bold text-[#12E6DF]">
                   68%
                 </div>
               </div>
@@ -179,7 +179,7 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <p className="text-sm font-bold text-[#12E6DF]">50%</p>
+                  <p className="font-mono text-sm font-bold text-[#12E6DF]">50%</p>
                 </div>
 
                 <div className="mt-3 h-2 rounded-full bg-[#454849]">
@@ -197,7 +197,7 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <p className="text-sm font-bold text-[#12E6DF]">69%</p>
+                  <p className="font-mono text-sm font-bold text-[#12E6DF]">69%</p>
                 </div>
 
                 <div className="mt-3 h-2 rounded-full bg-[#454849]">
@@ -215,7 +215,7 @@ export default function Home() {
                     </p>
                   </div>
 
-                  <p className="text-sm font-bold text-[#12E6DF]">64%</p>
+                  <p className="font-mono text-sm font-bold text-[#12E6DF]">64%</p>
                 </div>
 
                 <div className="mt-3 h-2 rounded-full bg-[#454849]">
@@ -243,7 +243,7 @@ export default function Home() {
       {/* INTRO */}
       <section className="border-y border-white/10 bg-[#1D2021]">
         <div className="mx-auto max-w-4xl px-6 py-20 text-center">
-          <p className="text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
+          <p className="font-mono text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
             FITNESS THAT ADAPTS TO YOU
           </p>
 
@@ -262,7 +262,7 @@ export default function Home() {
       <section id="features" className="py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
+            <p className="font-mono text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
               FEATURES
             </p>
 
@@ -283,7 +283,7 @@ export default function Home() {
                 className="group rounded-3xl border border-white/10 bg-[#202324] p-7 transition hover:border-[#0F7C80] hover:bg-[#242728]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#12E6DF]">
+                  <span className="font-mono text-sm font-bold text-[#12E6DF]">
                     {feature.number}
                   </span>
 
@@ -307,7 +307,7 @@ export default function Home() {
       <section id="how-it-works" className="bg-[#1D2021] py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="text-center">
-            <p className="text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
+            <p className="font-mono text-xs font-bold tracking-[0.25em] text-[#12E6DF]">
               HOW IT WORKS
             </p>
 
@@ -322,7 +322,7 @@ export default function Home() {
                 key={step.number}
                 className="relative rounded-3xl border border-white/10 bg-[#242728] p-8"
               >
-                <span className="text-5xl font-bold text-[#0F7C80]">
+                <span className="font-mono text-5xl font-bold text-[#0F7C80]">
                   {step.number}
                 </span>
 
@@ -342,7 +342,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="rounded-3xl border border-white/10 bg-[#202324] p-8 sm:p-10">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#12E6DF]">
+              <p className="font-mono text-xs font-bold tracking-[0.2em] text-[#12E6DF]">
                 FOR CLIENTS
               </p>
 
@@ -357,7 +357,7 @@ export default function Home() {
             </div>
 
             <div className="rounded-3xl border border-[#0F7C80] bg-[#0F7C80]/10 p-8 sm:p-10">
-              <p className="text-xs font-bold tracking-[0.2em] text-[#12E6DF]">
+              <p className="font-mono text-xs font-bold tracking-[0.2em] text-[#12E6DF]">
                 FOR PERSONAL TRAINERS
               </p>
 
@@ -377,7 +377,7 @@ export default function Home() {
       {/* CTA */}
       <section className="px-6 pb-24 lg:px-10">
         <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#0F7C80] px-8 py-16 text-center sm:px-12">
-          <p className="text-xs font-bold tracking-[0.25em] text-[#B7FFFC]">
+          <p className="font-mono text-xs font-bold tracking-[0.25em] text-[#B7FFFC]">
             FLOWFITS
           </p>
 

@@ -59,7 +59,7 @@ export default function LoginForm() {
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="login-password">Kata Sandi</label>
-          <Link href="/login" className="auth-field-link">Lupa Password?</Link>
+          <Link href="/forgot-password" className="auth-field-link">Lupa Password?</Link>
         </div>
         <div className="auth-input-wrap">
           <LockKeyhole className="auth-input-icon" />
