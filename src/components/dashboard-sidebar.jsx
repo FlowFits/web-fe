@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
 import {
+  BarChart3,
+  Dumbbell,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -21,6 +23,8 @@ const navigation = [
   { href: "/users", label: "Users", Icon: UserRound },
   { href: "/nutrition-plans", label: "Nutrition & Macros", Icon: Utensils },
   { href: "/client-progress", label: "Client Progress", Icon: LineChart },
+  { href: "/analytics", label: "Analytics", Icon: BarChart3 },
+  { href: "/workout-library", label: "Workout Library", Icon: Dumbbell },
   { href: "/ai-plan-reviewer", label: "AI Plan Reviewer", Icon: Sparkles },
   { href: "/settings", label: "Settings & Profile", Icon: Settings },
 ];
