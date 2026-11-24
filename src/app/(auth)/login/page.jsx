@@ -12,8 +12,12 @@ export default function LoginPage() {
         <p className="auth-subtext">Masuk untuk mengelola klien dan program latihan Anda.</p>
         <LoginForm />
         <p className="auth-switch">
-          Belum punya akun?{" "}
+          Belum punya akun trainer?{" "}
           <Link href="/register">Daftar sekarang</Link>
+        </p>
+        <p className="auth-switch auth-switch--muted">
+          Klien FlowFits menggunakan aplikasi mobile.{" "}
+          <Link href="/get-started">Mulai di sini</Link>
         </p>
       </div>
     </section>

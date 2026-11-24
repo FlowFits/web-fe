@@ -680,6 +680,12 @@ body {
   font-size: var(--ff-font-sm);
 }
 
+.auth-switch--muted {
+  margin-top: var(--ff-space-2);
+  font-size: var(--ff-font-xs);
+  opacity: 0.8;
+}
+
 .auth-switch a,
 .auth-link {
   color: var(--ff-primary);
