@@ -39,6 +39,7 @@ export default function RegisterForm() {
   const [password, setPassword] = useState("");
   const [selectedFocuses, setSelectedFocuses] = useState([]);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [legalDialog, setLegalDialog] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -202,9 +203,27 @@ export default function RegisterForm() {
         </span>
         <span>
           Saya menyetujui{" "}
-          <a href="#terms" className="auth-link">Ketentuan Layanan</a>{" "}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setLegalDialog("terms");
+            }}
+            className="auth-link underline-offset-2 hover:underline"
+          >
+            Ketentuan Layanan
+          </button>{" "}
           dan{" "}
-          <a href="#privacy" className="auth-link">Kebijakan Privasi</a>{" "}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setLegalDialog("privacy");
+            }}
+            className="auth-link underline-offset-2 hover:underline"
+          >
+            Kebijakan Privasi
+          </button>{" "}
           FlowFits.
         </span>
       </label>
@@ -217,6 +236,39 @@ export default function RegisterForm() {
         {loading ? "Memproses..." : "Buat Akun & Mulai"}
         {!loading && <ArrowRight className="icon" />}
       </button>
+
+      {legalDialog && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={legalDialog === "terms" ? "Ketentuan Layanan" : "Kebijakan Privasi"}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setLegalDialog(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1c2021] p-6 text-left shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="text-lg font-bold text-white">
+              {legalDialog === "terms" ? "Ketentuan Layanan FlowFits" : "Kebijakan Privasi FlowFits"}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-gray-300">
+              {legalDialog === "terms"
+                ? "Dengan mendaftar sebagai Personal Trainer di FlowFits, Anda bertanggung jawab meninjau setiap rekomendasi program latihan dan nutrisi AI sebelum dipublikasikan kepada klien binaan Anda. Rekomendasi AI bersifat pendukung dan tidak menggantikan saran medis profesional."
+                : "FlowFits menyimpan data akun, profil kesehatan, dan log aktivitas hanya untuk menyusun program latihan, pemantauan progres, dan komunikasi antara trainer dan klien yang terhubung. Data klien hanya dapat diakses oleh klien terkait dan trainer yang terhubung."}
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                className="button button-primary button-compact"
+                onClick={() => setLegalDialog(null)}
+              >
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

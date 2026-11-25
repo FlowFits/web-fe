@@ -1,115 +1,129 @@
-# 💻 FlowFits Web — Personal Trainer Dashboard
+# FlowFits Web — Personal Trainer Dashboard
 
 <div align="center">
 
 **Web Dashboard untuk Personal Trainer (PT) dalam Ekosistem FlowFits**  
-*Membantu pelatih memantau puluhan klien secara efisien, meninjau saran AI, dan menyesuaikan program kebugaran.*
+*Membantu pelatih memantau klien binaan, meninjau rencana latihan & nutrisi AI, dan mengelola progres harian.*
 
-[![Next.js](https://img.shields.io/badge/Next.js-14%2B-black.svg?style=flat&logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-18%2B-61DAFB.svg?style=flat&logo=react)](https://react.dev)
-[![Supabase Auth](https://img.shields.io/badge/Auth-Supabase%20RLS-3ECF8E.svg?style=flat&logo=supabase)](https://supabase.com)
-[![Architecture](https://img.shields.io/badge/Architecture-App%20Router%20%2B%20Feature--First-blue.svg)]()
-[![License](https://img.shields.io/badge/License-Private-red.svg)]()
+[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg?style=flat&logo=next.js)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg?style=flat&logo=react)](https://react.dev)
+[![Express API](https://img.shields.io/badge/Backend-Express.js%20%2B%20JWT-12E6DF.svg)]()
+[![MySQL/MariaDB](https://img.shields.io/badge/Database-MySQL%20%2F%20MariaDB-4479A1.svg)]()
 
 </div>
 
 ---
 
-## 📌 Tentang FlowFits Web Dashboard
+## Tentang FlowFits Web Dashboard
 
-**FlowFits Web** dirancang khusus untuk memenuhi kebutuhan **Personal Trainer (Persona: Coach Alex, 28 thn)** yang mengelola lebih dari 20 klien aktif secara hibrida (tatap muka & online).
+**FlowFits Web** adalah portal Personal Trainer (PT) berbasis **Next.js App Router + React Server Components (RSC)** yang terhubung langsung ke REST API Express.js (`web-be`) dengan autentikasi **JWT** (cookie HTTP-only `/api/session` + Bearer token).
 
-### Masalah yang Diselesaikan:
-- **Client Monitoring Terpusat**: Menggantikan pencatatan manual via WhatsApp & Excel dengan dasbor analitik real-time.
-- **AI Weekly Plan Reviewer**: Memangkas waktu berjam-jam setiap akhir pekan dengan bantuan draf evaluasi otomatis dari Gemini API.
-- **Manual Intervention & Control Penuh**: Memberikan kendali penuh kepada pelatih untuk menyetujui langsung (*Approve & Send*) atau mengubah porsi/beban latihan (*Manual Override*) sebelum dikirim ke klien.
+### Fitur Utama
+- **Role-based Landing & Auth**: Landing page FlowFits (`/`), login (`/login`), registrasi trainer (`/register`), lupa password via email OTP (`/forgot-password`), dan panduan klien mobile (`/get-started`).
+- **Client Overview Dashboard (`/dashboard`)**: Ringkasan jumlah klien aktif, tingkat kepatuhan latihan/makan, dan daftar klien prioritas.
+- **Manajemen Klien & Undangan (`/clients`, `/clients/[id]`)**: Daftar klien binaan, pencarian klien (`?q=`), kirim kode undangan trainer, dan detail profil kesehatan + progres klien.
+- **Manajemen User (`/users`)**: Daftar dan pengelolaan akun pengguna.
+- **Nutrition & Macros (`/nutrition-plans`)**: Pantau target vs realisasi kalori & makro (protein, karbohidrat, lemak) serta custom meal harian klien.
+- **Client Progress (`/client-progress`) & Analytics (`/analytics`)**: Grafik tren berat badan, langkah harian, dan laporan kepatuhan mingguan.
+- **Workout Library (`/workout-library`)**: Katalog latihan dari `GET /api/v1/exercises` dengan filter nama, bagian tubuh, alat, dan tingkat kesulitan.
+- **AI Plan Reviewer (`/ai-plan-reviewer`)**: Generate plan mingguan berbasis AI, review draft, approve, override manual, publish, lock, serta riwayat versi dan laporan mingguan.
+- **Settings & Profile (`/settings`)**: Pembaruan nama lengkap, avatar URL, dan manajemen sesi akun.
+- **Topbar Search & Live Notifications**: Pencarian cepat klien dan popover notifikasi untuk plan yang menunggu review serta undangan klien yang masih pending.
 
 ---
 
-## 🏗️ Arsitektur & Struktur Direktori
-
-Aplikasi dibangun menggunakan **Next.js App Router** dengan pemisahan Server dan Client Components serta arsitektur **Feature-First**:
+## Arsitektur & Struktur Direktori
 
 ```text
 web-fe/
-├── app/                 # Next.js App Router (Halaman & Layout)
-│   ├── (auth)/          # Rute login / autentikasi pelatih
-│   ├── dashboard/       # Halaman utama Client Overview
-│   ├── client/[id]/     # Halaman detail & grafik analitik klien
-│   ├── layout.js        # Root layout dengan provider & tema
-│   └── page.js          # Landing redirect ke login/dashboard
-├── components/          # Komponen UI bersama (Button, Table, Card, Modal)
-├── features/            # Modul fitur terisolasi (Logika, State, UI)
-│   ├── auth/            # Autentikasi Supabase & session guard
-│   ├── clients/         # Client list, filtering, indikator kepatuhan
-│   ├── analytics/       # Visualisasi grafik berat badan & log langkah
-│   └── ai-reviewer/     # Reviewer saran Gemini & form manual override
-├── services/            # Client HTTP fetch / Server Actions ke API Express.js
-├── public/              # Aset statis & logo
-├── package.json
-└── README.md
+├── src/
+│   ├── app/
+│   │   ├── page.jsx                      # Landing page
+│   │   ├── get-started/page.jsx          # Panduan mulai klien mobile
+│   │   ├── api/session/route.js          # Bridge cookie session JWT
+│   │   ├── (auth)/                       # Login, Register Trainer, Forgot Password (OTP)
+│   │   └── (dashboard)/                  # Portal PT: dashboard, clients, users, nutrition-plans,
+│   │                                     # client-progress, analytics, workout-library,
+│   │                                     # ai-plan-reviewer, settings
+│   ├── components/                       # Dashboard shell, sidebar, topbar, table, dialog, empty state
+│   ├── features/                         # Modul analytics & users
+│   └── lib/
+│       ├── api.js                        # Client-side API helper & session state
+│       └── server-api.js                 # Server-only fetch wrapper ke Express API
+├── .env.example
+├── next.config.js
+└── package.json
 ```
 
 ---
 
-## ⚡ Fitur Utama
+## Strategi Render per Halaman
 
-### 1. Autentikasi & Isolasi Sesi Pelatih
-- Login aman untuk Personal Trainer via **Supabase Auth**.
-- **Row Level Security (RLS)** memastikan pelatih hanya dapat melihat dan mengelola klien binaan masing-masing.
-- Redirect otomatis ke `/dashboard` saat token JWT aktif di *local storage*.
-
-### 2. Client Overview Dashboard
-- Menampilkan seluruh klien aktif binaan PT dalam format Grid / Table.
-- **Indikator Kepatuhan Warna**:
-  - 🟢 **Hijau (On Track)**: Kepatuhan checklist log $\ge 80\%$.
-  - 🟡 **Kuning (Plateau)**: Mengalami stagnasi atau kepatuhan $50-79\%$.
-  - 🔴 **Merah (Need Attention)**: Kepatuhan $< 50\%$ atau tidak ada log $>3$ hari.
-- Fungsionalitas sortir cepat untuk memprioritaskan klien yang paling berisiko.
-
-### 3. Client Detail & Visualisasi Analitik (`/client/[id]`)
-- **Grafik Fluktuasi Berat Badan**: Line chart membandingkan tren berat badan 7-30 hari terhadap target batas waktu.
-- **Grafik Kepatuhan Aktivitas**: Bar chart menampilkan target langkah (*steps*) dan tingkat penyelesaian checklist latihan harian.
-
-### 4. AI Suggestion Reviewer & Branching Decision
-- Menampilkan draf rekomendasi mingguan dari Gemini API (Pesan Motivasi/Evaluasi + Target Kalori/Latihan Baru).
-- **Alur Keputusan (Branching)**:
-  - **Jalur A (Approve & Send)**: PT menyetujui penuh draf AI $\rightarrow$ langsung dikirimkan ke aplikasi mobile klien.
-  - **Jalur B (Manual Override)**: Form interaktif untuk mengubah rekomendasi beban/gerakan jika klien mengalami cedera atau kondisi khusus, lalu disimpan dan dikirim.
-- **Push Notification Trigger**: Notifikasi langsung dikirim ke smartphone klien via Firebase Cloud Messaging.
+| Route | Tipe Render (`next build`) | Alasan |
+|---|---|---|
+| `/` | Static (SSG) | Halaman landing marketing tidak bergantung pada sesi user. |
+| `/get-started`, `/login`, `/register`, `/forgot-password` | Static (SSG) | Halaman publik/form auth; interaksi dilakukan di Client Component saat submit. |
+| `/dashboard` | Dynamic (SSR) | Memuat data klien & statistik real-time per trainer terautentikasi. |
+| `/clients`, `/clients/[id]` | Dynamic (SSR) | Data binaan per trainer, mendukung query pencarian `?q=` dan detail dinamis `[id]`. |
+| `/users` | Dynamic (SSR) | Data user selalu fresh sesuai sesi trainer. |
+| `/nutrition-plans` | Dynamic (SSR) | Target & konsumsi makro harian klien berubah setiap hari. |
+| `/client-progress`, `/analytics` | Dynamic (SSR) | Metrik progres, berat badan, dan kepatuhan dihitung real-time dari backend. |
+| `/workout-library` | Dynamic (SSR) | Pencarian & filter katalog latihan via query string (`?q=&bodyPart=&equipment=&level=`). |
+| `/ai-plan-reviewer` | Dynamic (SSR) | Menampilkan status draft/publish/lock plan mingguan, versi, dan laporan terbaru. |
+| `/settings` | Dynamic (SSR) | Pengaturan profil akun trainer yang sedang login. |
 
 ---
 
-## 🚀 Memulai (Getting Started)
+## Endpoint Backend yang Digunakan (`web-be`)
+
+- **Auth:** `POST /auth/login`, `POST /auth/register`, `POST /auth/logout`, `POST /auth/otp/send`, `POST /auth/reset-password`, `GET /auth/me`
+- **Users & Clients:** `GET/POST/PUT/DELETE /users`, `GET /trainer/clients`, `GET/POST /trainer/invites`
+- **Health & Progress:** `GET /health-profile`, `GET /daily-logs`, `GET /clients/:clientId/stats`, `GET /today`, `GET /weekly-reports`
+- **Plans & AI Reviewer:** `GET/POST /weekly-plans`, `PATCH /weekly-plans/:id/approve`, `PUT /weekly-plans/:id/override`, `POST /weekly-plans/:id/publish`, `POST /weekly-plans/:id/lock`, `GET /weekly-plans/:id/versions`, `GET /weekly-plans/:id/reports`, `POST /ai/weekly-plans/generate`
+- **Catalog & Custom Meals:** `GET /exercises`, `GET/POST/DELETE /custom-meals`
+
+---
+
+## Cara Menjalankan dari Nol
 
 ### Prasyarat
-- Node.js `v18.x` atau lebih baru
-- NPM / Yarn / PNPM
+- Node.js `v20+`
+- Backend `web-be` berjalan (default `http://127.0.0.1:5000`)
 
-### Instalasi & Menjalankan
-
+### Langkah
 ```bash
 # 1. Masuk ke direktori web-fe
 cd web-fe
 
-# 2. Pasang dependencies
+# 2. Salin environment variable
+cp .env.example .env
+# Pastikan API_URL=http://127.0.0.1:5000/api/v1 dan NEXT_PUBLIC_API_URL=http://127.0.0.1:5000/api/v1
+
+# 3. Install dependencies
 npm install
 
-# 3. Jalankan development server
+# 4. Jalankan mode development
 npm run dev
+
+# 5. Verifikasi production build & lint
+npm run lint
+npm run build
 ```
 
-Buka [http://localhost:3000](http://localhost:3000) di browser untuk melihat antarmuka dashboard.
+Akun demo trainer (setelah menjalankan `npm run seed` di `web-be`):
+- **Email:** `trainer@flowfits.test`
+- **Password:** `password123`
 
-### Environment Variables (`.env.local`)
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
-NEXT_PUBLIC_SUPABASE_URL=https://<project-id>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-```
 
 ---
 
-## 👥 Tim Pengembang
+## Pembagian Tugas & Fitur per Branch (`web-fe`)
 
-Proyek ini dikembangkan oleh Tim Pengembang **FlowFits** (Frontend Web & Dashboard).
+*Berdasarkan riwayat Git non-merge per 25 November 2026:*
+
+| Anggota | Branch | Jumlah Commit | Fitur & Tanggung Jawab di `web-fe` |
+|---|---|---:|---|
+| **Naufal Rakha Putra** | `dev-naufal` | 14 | Wiring seluruh halaman ke Express API + JWT session bridge (`/api/session`), integrasi dashboard TL-2, role-based landing page FlowFits, alur reset password via email OTP, implementasi **Analytics** (`/analytics`) & **Workout Library** (`/workout-library`), **Topbar Search** (`/clients?q=`) & **Live Notification Popover**, modal Ketentuan/Privasi, CI build pipeline |
+| **Nada (`Nadaarina`)** | `dev-nada` | 7 | Pembuatan landing page awal, layout dashboard responsif (360px/768px/1280px), komponen UI reusable & empty state, penyelesaian halaman **Dashboard TL-2** (overview, clients, detail klien, progress, settings, UI AI Plan Reviewer), dan penyempurnaan tampilan frontend |
+| **Andra (`ShiKuro01`)** | `dev-andra` | 5 | Peningkatan UI & form autentikasi, halaman **Lupa Password (OTP)**, pengelolaan **Nutrition & Custom Meals**, serta fitur lanjutan **AI Plan Reviewer** (generate plan baru, publish, lock, versi plan, weekly report) |
+| **Rayya (`tzrayya`)** | `dev-rayya` | 3 | Inisialisasi boilerplate **Next.js App Router**, penyusunan struktur folder awal, dan konversi boilerplate ke JavaScript |
