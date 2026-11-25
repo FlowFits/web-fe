@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { serverGet } from "../../../lib/server-api";
 import ClientInviteManager from "./client-invite-manager";
 
-export default async function ClientsPage() {
+export default async function ClientsPage({ searchParams }) {
+  const resolvedParams = await searchParams;
+  const searchQuery = String(resolvedParams?.q ?? "").trim();
+  const normalizedQuery = searchQuery.toLowerCase();
+
   let clients = [];
   let error = "";
 
@@ -22,6 +26,14 @@ export default async function ClientsPage() {
     }
   }
 
+  const filteredClients = normalizedQuery
+    ? clients.filter((client) => {
+        const name = String(client.client_name ?? "").toLowerCase();
+        const email = String(client.client_email ?? "").toLowerCase();
+        return name.includes(normalizedQuery) || email.includes(normalizedQuery);
+      })
+    : clients;
+
   return (
     <>
       <section className="page-heading flex flex-wrap items-center justify-between gap-4">
@@ -33,6 +45,18 @@ export default async function ClientsPage() {
 
         <ClientInviteManager />
       </section>
+
+      {searchQuery && !error && (
+        <section className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#1c2021] px-4 py-3 text-sm">
+          <p className="text-gray-300">
+            Menampilkan <strong className="text-white">{filteredClients.length}</strong> hasil untuk{" "}
+            <strong className="text-[#12e6df]">&quot;{searchQuery}&quot;</strong>
+          </p>
+          <Link href="/clients" className="text-xs font-semibold text-[#12e6df] hover:underline">
+            Reset pencarian
+          </Link>
+        </section>
+      )}
 
       <section className="panel client-list" aria-live="polite">
         {error && (
@@ -49,9 +73,21 @@ export default async function ClientsPage() {
           </div>
         )}
 
-        {!error && clients.length > 0 && (
+        {!error && clients.length > 0 && filteredClients.length === 0 && (
+          <div className="state-card">
+            <h2>Klien tidak ditemukan</h2>
+            <p>
+              Tidak ada klien yang cocok dengan pencarian &quot;{searchQuery}&quot;.
+            </p>
+            <Link href="/clients" className="button button-primary mt-4 inline-flex">
+              Lihat semua klien
+            </Link>
+          </div>
+        )}
+
+        {!error && filteredClients.length > 0 && (
           <ul className="client-cards">
-            {clients.map((client) => {
+            {filteredClients.map((client) => {
               const clientId = client.id ?? client.client_id;
               const clientName =
                 client.client_name || client.client_email || "Klien";
