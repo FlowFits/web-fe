@@ -119,11 +119,9 @@ Akun demo trainer (setelah menjalankan `npm run seed` di `web-be`):
 
 ## Pembagian Tugas & Fitur per Branch (`web-fe`)
 
-*Berdasarkan riwayat Git non-merge per 25 November 2026:*
-
-| Anggota | Branch | Jumlah Commit | Fitur & Tanggung Jawab di `web-fe` |
-|---|---|---:|---|
-| **Naufal Rakha Putra** | `dev-naufal` | 14 | Wiring seluruh halaman ke Express API + JWT session bridge (`/api/session`), integrasi dashboard TL-2, role-based landing page FlowFits, alur reset password via email OTP, implementasi **Analytics** (`/analytics`) & **Workout Library** (`/workout-library`), **Topbar Search** (`/clients?q=`) & **Live Notification Popover**, modal Ketentuan/Privasi, CI build pipeline |
-| **Nada (`Nadaarina`)** | `dev-nada` | 7 | Pembuatan landing page awal, layout dashboard responsif (360px/768px/1280px), komponen UI reusable & empty state, penyelesaian halaman **Dashboard TL-2** (overview, clients, detail klien, progress, settings, UI AI Plan Reviewer), dan penyempurnaan tampilan frontend |
-| **Andra (`ShiKuro01`)** | `dev-andra` | 5 | Peningkatan UI & form autentikasi, halaman **Lupa Password (OTP)**, pengelolaan **Nutrition & Custom Meals**, serta fitur lanjutan **AI Plan Reviewer** (generate plan baru, publish, lock, versi plan, weekly report) |
-| **Rayya (`tzrayya`)** | `dev-rayya` | 3 | Inisialisasi boilerplate **Next.js App Router**, penyusunan struktur folder awal, dan konversi boilerplate ke JavaScript |
+| Anggota | Branch | Fitur & Tanggung Jawab di `web-fe` |
+|---|---|---|
+| **Naufal Rakha Putra** | `dev-naufal` | Wiring seluruh halaman ke Express API + JWT session bridge (`/api/session`), integrasi dashboard TL-2, role-based landing page FlowFits, alur reset password via email OTP, implementasi **Analytics** (`/analytics`) & **Workout Library** (`/workout-library`), **Topbar Search** (`/clients?q=`) & **Live Notification Popover**, modal Ketentuan/Privasi, CI build pipeline |
+| **Nada (`Nadaarina`)** | `dev-nada` | Pembuatan landing page awal, layout dashboard responsif (360px/768px/1280px), komponen UI reusable & empty state, penyelesaian halaman **Dashboard TL-2** (overview, clients, detail klien, progress, settings, UI AI Plan Reviewer), dan penyempurnaan tampilan frontend |
+| **Andra (`ShiKuro01`)** | `dev-andra` | Peningkatan UI & form autentikasi, halaman **Lupa Password (OTP)**, pengelolaan **Nutrition & Custom Meals**, serta fitur lanjutan **AI Plan Reviewer** (generate plan baru, publish, lock, versi plan, weekly report) |
+| **Rayya (`tzrayya`)** | `dev-rayya` | Inisialisasi boilerplate **Next.js App Router**, penyusunan struktur folder awal, dan konversi boilerplate ke JavaScript |
