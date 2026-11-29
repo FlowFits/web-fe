@@ -88,7 +88,7 @@ export default async function ClientsPage({ searchParams }) {
         {!error && filteredClients.length > 0 && (
           <ul className="client-cards">
             {filteredClients.map((client) => {
-              const clientId = client.id ?? client.client_id;
+              const clientId = client.client_id ?? client.id;
               const clientName =
                 client.client_name || client.client_email || "Klien";
 

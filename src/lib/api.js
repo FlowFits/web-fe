@@ -5,6 +5,22 @@ const API_URL =
 
 const TOKEN_KEY = "flowfits_token";
 const USER_KEY = "flowfits_user";
+const SESSION_EVENT = "flowfits:session-changed";
+
+function notifySessionChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_EVENT));
+  }
+}
+
+export function updateStoredUser(user) {
+  if (typeof window === "undefined") return;
+  const serialized = JSON.stringify(user);
+  localStorage.setItem(USER_KEY, serialized);
+  cachedUserRaw = serialized;
+  cachedUser = user;
+  notifySessionChange();
+}
 
 export function getToken() {
   if (typeof window === "undefined") return null;
@@ -69,6 +85,7 @@ export async function setSession(token, user, { remember = false } = {}) {
 
   cachedUserRaw = localStorage.getItem(USER_KEY);
   cachedUser = user;
+  notifySessionChange();
 }
 
 // Hapus session dari server dan browser
@@ -85,6 +102,7 @@ export async function clearSession() {
 
     cachedUserRaw = null;
     cachedUser = null;
+    notifySessionChange();
   }
 }
 
@@ -130,6 +148,15 @@ export async function api(
       json?.message ||
       json?.error ||
       `Request gagal (${res.status})`;
+
+    const isAuthEndpoint = path.startsWith("/auth/");
+    if (res.status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
+      await clearSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/login";
+      }
+    }
 
     throw new ApiError(message, res.status);
   }
@@ -269,8 +296,15 @@ export async function acceptInvite(inviteCode) {
   });
 }
 
-function subscribe() {
-  return () => {};
+function subscribe(callback) {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener(SESSION_EVENT, handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(SESSION_EVENT, handler);
+  };
 }
 
 export function useToken() {

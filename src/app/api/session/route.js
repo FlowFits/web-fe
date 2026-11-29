@@ -29,7 +29,7 @@ export async function POST(request) {
       success: true,
       message: "Session berhasil disimpan.",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Gagal menyimpan session." },
       { status: 500 }
@@ -53,7 +53,7 @@ export async function DELETE() {
       success: true,
       message: "Session berhasil dihapus.",
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: "Gagal menghapus session." },
       { status: 500 }

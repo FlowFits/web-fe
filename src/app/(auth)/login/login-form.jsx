@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, AlertCircle, Check, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { login } from "../../../lib/api";
+import { clearSession, login } from "../../../lib/api";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -21,7 +21,14 @@ export default function LoginForm() {
     const email = form.elements.email.value;
     const password = form.elements.password.value;
     try {
-      await login(email, password, remember);
+      const data = await login(email, password, remember);
+      if (data?.user?.role && data.user.role !== "TRAINER") {
+        await clearSession();
+        setError(
+          "Portal web hanya untuk Personal Trainer. Akun klien silakan masuk melalui aplikasi mobile FlowFits."
+        );
+        return;
+      }
       router.push("/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");
