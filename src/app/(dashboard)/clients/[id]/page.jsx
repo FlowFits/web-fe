@@ -157,11 +157,13 @@ export default async function ClientDetailPage({ params }) {
     healthResult,
     statsResult,
     plansResult,
+    preferencesResult,
   ] = await Promise.all([
     loadSection(`/users/${encodedId}`),
     loadSection(`/health-profile?userId=${encodedId}`),
     loadSection(`/clients/${encodedId}/stats`),
     loadSection(`/weekly-plans?clientId=${encodedId}`),
+    loadSection(`/client-preferences?userId=${encodedId}`),
   ]);
 
   if (
@@ -175,6 +177,17 @@ export default async function ClientDetailPage({ params }) {
   const healthProfile = healthResult.data?.healthProfile ?? null;
   const stats = statsResult.data?.stats ?? null;
   const weeklyPlans = plansResult.data?.weeklyPlans ?? [];
+  const preferences = preferencesResult.data?.preferences ?? null;
+  const workoutDays = preferences?.workoutDays ?? preferences?.workout_days ?? [];
+  const dayLabels = {
+    MONDAY: "Senin",
+    TUESDAY: "Selasa",
+    WEDNESDAY: "Rabu",
+    THURSDAY: "Kamis",
+    FRIDAY: "Jumat",
+    SATURDAY: "Sabtu",
+    SUNDAY: "Minggu",
+  };
 
   return (
     <>
@@ -241,6 +254,57 @@ export default async function ClientDetailPage({ params }) {
           ) : (
             <p style={{ color: "#9CA3AF", fontSize: 13 }}>
               Health profile belum tersedia untuk klien ini.
+            </p>
+          )}
+        </InfoCard>
+
+        {/* Weekly Workout Schedule */}
+        <InfoCard title="Jadwal Latihan">
+          {workoutDays.length === 0 ? (
+            <p style={{ color: "#9CA3AF", fontSize: 13 }}>
+              Klien belum memilih hari latihan.
+            </p>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 8,
+              }}
+            >
+              {Object.entries(dayLabels).map(([day, label]) => {
+                const isWorkout = workoutDays.includes(day);
+                return (
+                  <span
+                    key={day}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: 20,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      background: isWorkout
+                        ? "rgba(18,230,223,0.12)"
+                        : "rgba(255,255,255,0.04)",
+                      color: isWorkout ? "#12e6df" : "#9CA3AF",
+                      border: `1px solid ${
+                        isWorkout
+                          ? "rgba(18,230,223,0.35)"
+                          : "rgba(255,255,255,0.08)"
+                      }`,
+                    }}
+                  >
+                    {label}
+                    {isWorkout ? " · Latihan" : " · Rest"}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          {preferences?.scheduleNextEditAt && (
+            <p style={{ marginTop: 10, color: "#9CA3AF", fontSize: 12 }}>
+              {preferences.scheduleEditAllowed
+                ? "Jadwal bisa diubah klien sekarang."
+                : `Klien bisa mengubah jadwal lagi pada ${preferences.scheduleNextEditAt}.`}
             </p>
           )}
         </InfoCard>

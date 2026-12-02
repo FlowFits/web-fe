@@ -88,7 +88,7 @@ web-fe/
 
 ### Prasyarat
 - Node.js `v20+`
-- Backend `web-be` berjalan (default `http://127.0.0.1:5000`)
+- Backend `web-be` berjalan (online `https://api.flowfits.web.id/api/v1`, atau lokal `http://127.0.0.1:5000/api/v1`)
 
 ### Langkah
 ```bash
@@ -97,7 +97,7 @@ cd web-fe
 
 # 2. Salin environment variable
 cp .env.example .env
-# Pastikan API_URL=http://127.0.0.1:5000/api/v1 dan NEXT_PUBLIC_API_URL=http://127.0.0.1:5000/api/v1
+# Pastikan API_URL=https://api.flowfits.web.id/api/v1 dan NEXT_PUBLIC_API_URL=https://api.flowfits.web.id/api/v1
 
 # 3. Install dependencies
 npm install

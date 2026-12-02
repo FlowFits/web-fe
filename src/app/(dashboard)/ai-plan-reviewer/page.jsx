@@ -163,6 +163,26 @@ export default async function AiPlanReviewerPage() {
                       publishedAt={plan.published_at}
                       locked={isLocked}
                     />
+                    {Array.isArray(plan.workoutDays) && plan.workoutDays.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"].map((day) => {
+                          const isWorkout = plan.workoutDays.includes(day);
+                          return (
+                            <span
+                              key={day}
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                isWorkout
+                                  ? "bg-[#12e6df]/10 text-[#12e6df]"
+                                  : "bg-white/5 text-gray-500"
+                              }`}
+                            >
+                              {day.slice(0, 3)}
+                              {isWorkout ? " · Latihan" : " · Rest"}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col items-end gap-2">
