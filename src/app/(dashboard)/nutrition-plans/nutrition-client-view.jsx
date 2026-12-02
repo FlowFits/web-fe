@@ -19,7 +19,7 @@ import { fetchToday, createCustomMeal, deleteCustomMeal } from "../../../lib/api
 
 export default function NutritionClientView({ clients = [] }) {
   const [selectedClientId, setSelectedClientId] = useState(
-    clients.length > 0 ? (clients[0].id || clients[0].client_id) : ""
+    clients.length > 0 ? (clients[0].client_id || clients[0].id) : ""
   );
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [todayData, setTodayData] = useState(null);
@@ -127,7 +127,7 @@ export default function NutritionClientView({ clients = [] }) {
             className="rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
           >
             {clients.map((c) => {
-              const id = c.id || c.client_id;
+              const id = c.client_id || c.id;
               const name = c.client_name || c.client_email || "Klien";
               return (
                 <option key={id} value={id}>
