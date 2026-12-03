@@ -287,8 +287,14 @@ export async function acceptInvite(inviteCode) {
   });
 }
 
-function subscribe() {
-  return () => {};
+function subscribe(callback) {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(SESSION_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(SESSION_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
 }
 
 export function useToken() {

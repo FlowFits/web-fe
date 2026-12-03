@@ -350,8 +350,17 @@ export function OverridePlanForm({ plan }) {
 
   const initialResponse = plan.aiRawResponse ?? plan.ai_raw_response ?? {};
   const isPublished = Boolean(plan.published_at ?? plan.publishedAt);
+  const lockAtRaw = plan.edit_locked_at ?? plan.editLockedAt;
+  const lockAtDate = lockAtRaw ? new Date(lockAtRaw) : null;
+  const isLockPast =
+    lockAtDate != null &&
+    !Number.isNaN(lockAtDate.getTime()) &&
+    lockAtDate <= new Date();
   const isLocked = Boolean(
-    plan.isEditLocked ?? plan.edit_locked_at ?? plan.editLockedAt
+    plan.isEditLocked === true ||
+      plan.review_state === "LOCKED" ||
+      plan.reviewState === "LOCKED" ||
+      isLockPast
   );
 
   let formattedResponse = "";

@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
       </header>
       {children}
       <footer className="auth-page-footer">
-        <span>© 2025 FlowFits Platform. All rights reserved.</span>
+        <span>© 2026 FlowFits Platform. Seluruh hak cipta dilindungi.</span>
       </footer>
     </main>
   );

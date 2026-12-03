@@ -202,12 +202,18 @@ export default function ClientInviteManager() {
                     }
                     className="button button-secondary text-xs py-1 px-2.5"
                   >
-                    {copiedCode ? (
+                    {copiedCode ===
+                    (successInfo.invite?.invite_code || successInfo.invite?.inviteCode) ? (
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
                       <Copy className="w-3.5 h-3.5" />
                     )}
-                    <span className="ml-1">{copiedCode ? "Tersalin" : "Salin"}</span>
+                    <span className="ml-1">
+                      {copiedCode ===
+                      (successInfo.invite?.invite_code || successInfo.invite?.inviteCode)
+                        ? "Tersalin"
+                        : "Salin"}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -255,7 +261,7 @@ export default function ClientInviteManager() {
 
       {/* Panel Daftar Undangan & Permintaan Masuk */}
       {showInvitesList && (
-        <section className="panel mb-6" style={{ marginTop: 16 }}>
+        <section className="panel w-full basis-full mt-2">
           <h2 className="text-sm font-bold text-gray-300 mb-3 flex items-center gap-2">
             <Clock className="w-4 h-4 text-[#12E6DF]" />
             Undangan &amp; Permintaan Koneksi Klien

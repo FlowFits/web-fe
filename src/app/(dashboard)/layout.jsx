@@ -21,5 +21,5 @@ export default async function DashboardLayout({ children }) {
     redirect("/login");
   }
 
-  return <DashboardShell>{children}</DashboardShell>;
+  return <DashboardShell initialUser={user}>{children}</DashboardShell>;
 }

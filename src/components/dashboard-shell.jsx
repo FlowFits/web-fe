@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DashboardSidebar } from "./dashboard-sidebar";
 import { DashboardTopbar } from "./dashboard-topbar";
 
-export function DashboardShell({ children }) {
+export function DashboardShell({ children, initialUser = null }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -22,7 +22,10 @@ export function DashboardShell({ children }) {
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <DashboardSidebar onNavigate={() => setMenuOpen(false)} />
+        <DashboardSidebar
+          initialUser={initialUser}
+          onNavigate={() => setMenuOpen(false)}
+        />
       </aside>
 
       <section className="min-w-0 flex-1">

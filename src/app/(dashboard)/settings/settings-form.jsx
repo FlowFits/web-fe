@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Save, UserCircle } from "lucide-react";
-import { api, getUser, logout } from "../../../lib/api";
+import { api, getUser, logout, updateStoredUser } from "../../../lib/api";
 
 export default function SettingsForm() {
   const router = useRouter();
@@ -74,10 +74,7 @@ export default function SettingsForm() {
         avatarUrl: avatarUrl.trim() || null,
       };
 
-      localStorage.setItem(
-        "flowfits_user",
-        JSON.stringify(updatedUser)
-      );
+      updateStoredUser(updatedUser);
 
       setUser(updatedUser);
       setMessage("Profil berhasil diperbarui.");

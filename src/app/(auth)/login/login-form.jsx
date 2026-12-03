@@ -16,10 +16,20 @@ export default function LoginForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
     const form = e.currentTarget;
     const email = form.elements.email.value.trim();
     const password = form.elements.password.value;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Masukkan alamat email yang valid.");
+      return;
+    }
+    if (!password) {
+      setError("Kata sandi wajib diisi.");
+      return;
+    }
+
+    setLoading(true);
     try {
       const data = await login(email, password, remember);
       if (data?.role !== "TRAINER" && data?.role !== "ADMIN") {
