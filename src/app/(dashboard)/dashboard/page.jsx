@@ -37,9 +37,17 @@ export default async function DashboardPage() {
 
     const plans = plansResponse?.data?.weeklyPlans ?? [];
 
-    draftPlans = plans.filter(
-      (plan) => String(plan.status).toUpperCase() === "DRAFT"
-    );
+    draftPlans = plans.filter((plan) => {
+      const status = String(plan.status || "").toUpperCase();
+      const reviewState = String(
+        plan.review_state || plan.reviewState || ""
+      ).toUpperCase();
+      return (
+        status === "DRAFT" ||
+        reviewState === "PENDING_REVIEW" ||
+        reviewState === "AI_PUBLISHED_PENDING_EDIT"
+      );
+    });
   } catch (err) {
     if (err.status === 401) {
       redirect("/login");
@@ -123,19 +131,19 @@ export default async function DashboardPage() {
       {/* Page Heading */}
       <div className="mb-6">
         <p className="text-sm font-semibold tracking-widest text-[#12e6df]">
-          OVERVIEW
+          RINGKASAN
         </p>
 
-        <h2
+        <h1
           className="mt-2 font-bold"
           style={{ fontSize: "var(--ff-heading-size)" }}
         >
-          Client Overview &amp; Compliance Monitoring
-        </h2>
+          Ringkasan Klien &amp; Pemantauan Kepatuhan
+        </h1>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-400">
-          Monitor client activity, workout compliance, and
-          AI-generated plan status in one place.
+          Pantau aktivitas klien, tingkat kepatuhan latihan, dan status plan AI
+          mingguan dalam satu dashboard.
         </p>
       </div>
 
@@ -346,50 +354,84 @@ export default async function DashboardPage() {
         </section>
 
         <section className="min-w-0 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-5">
-          <h2 className="text-lg font-bold">Workout Logs</h2>
+          <h2 className="text-lg font-bold">Pintasan Cepat Trainer</h2>
 
           <p className="mt-1 text-sm text-gray-400">
-            Recent client workout activity.
+            Akses cepat ke modul manajemen program dan pemantauan klien.
           </p>
 
-          <EmptyState
-            title="Log Latihan Tidak Ditemukan"
-            description="Log latihan klien akan muncul di sini setelah tersedia."
-          />
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/ai-plan-reviewer"
+              className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#12e6df]/40"
+            >
+              <p className="text-sm font-semibold text-white">Review Plan AI</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Susun, ubah, dan publikasikan program mingguan.
+              </p>
+            </Link>
+            <Link
+              href="/nutrition-plans"
+              className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#12e6df]/40"
+            >
+              <p className="text-sm font-semibold text-white">Nutrisi &amp; Makro</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Pantau asupan harian dan catat makanan kustom klien.
+              </p>
+            </Link>
+            <Link
+              href="/client-progress"
+              className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#12e6df]/40"
+            >
+              <p className="text-sm font-semibold text-white">Progres Klien</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Lihat grafik berat badan dan langkah harian.
+              </p>
+            </Link>
+            <Link
+              href="/workout-library"
+              className="rounded-lg border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#12e6df]/40"
+            >
+              <p className="text-sm font-semibold text-white">Katalog Latihan</p>
+              <p className="mt-1 text-xs text-gray-400">
+                Jelajahi 2.874 referensi gerakan sesuai level &amp; alat.
+              </p>
+            </Link>
+          </div>
         </section>
       </div>
 
       {/* Compliance Insights */}
       {totalClients > 0 && (
         <section className="mt-6 rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4 md:p-6">
-          <h2 className="text-lg font-bold">Compliance Insights</h2>
+          <h2 className="text-lg font-bold">Ringkasan Kepatuhan</h2>
 
           <p className="mt-1 text-sm text-gray-400">
-            Summary based on live client data.
+            Ringkasan berdasarkan data aktif klien binaan Anda.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-lg bg-white/[0.03] p-4">
               <p className="text-sm text-gray-400">
-                Highest Compliance
+                Kepatuhan Tertinggi
               </p>
               <p className="mt-2 font-semibold">
                 {highest?.client_name || "-"}
               </p>
               <p className="mt-1 text-sm text-[#12e6df]">
-                {highest ? getRate(highest) : 0}% compliance
+                {highest ? getRate(highest) : 0}% kepatuhan
               </p>
             </div>
 
             <div className="rounded-lg bg-white/[0.03] p-4">
-              <p className="text-sm text-gray-400">Needs Review</p>
+              <p className="text-sm text-gray-400">Perlu Ditinjau</p>
               <p className="mt-2 font-semibold">
                 {lowestReview?.client_name || "Tidak ada"}
               </p>
               <p className="mt-1 text-sm text-amber-300">
                 {lowestReview
-                  ? `${getRate(lowestReview)}% compliance`
-                  : "Semua client hijau"}
+                  ? `${getRate(lowestReview)}% kepatuhan`
+                  : "Semua klien aktif baik"}
               </p>
             </div>
 

@@ -110,40 +110,41 @@ export default function Home() {
               href="#features"
               className="text-sm text-gray-400 transition hover:text-[#12E6DF]"
             >
-              Features
+              Fitur
             </a>
             <a
               href="#how-it-works"
               className="text-sm text-gray-400 transition hover:text-[#12E6DF]"
             >
-              How It Works
+              Cara Kerja
             </a>
             <a
               href="#for-clients"
               className="text-sm text-gray-400 transition hover:text-[#12E6DF]"
             >
-              For Clients
+              Untuk Klien
             </a>
             <a
               href="#for-trainers"
               className="text-sm text-gray-400 transition hover:text-[#12E6DF]"
             >
-              For Trainers
+              Untuk Trainer
             </a>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/login"
-              className="hidden rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold transition hover:border-[#12E6DF] hover:text-[#12E6DF] sm:inline-flex"
+              className="inline-flex items-center whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-xs font-semibold transition hover:border-[#12E6DF] hover:text-[#12E6DF] sm:px-4 sm:py-2.5 sm:text-sm"
             >
-              Trainer Login
+              <span className="sm:hidden">Masuk</span>
+              <span className="hidden sm:inline">Masuk Trainer</span>
             </Link>
             <Link
               href="/get-started"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#12E6DF] px-4 py-2.5 text-sm font-bold text-[#101313] transition hover:bg-[#67F2ED] sm:gap-2 sm:px-5"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#12E6DF] px-3.5 py-2 text-xs font-bold text-[#101313] transition hover:bg-[#67F2ED] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Get Started
+              Mulai Sekarang
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

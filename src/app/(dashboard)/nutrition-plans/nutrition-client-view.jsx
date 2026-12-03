@@ -13,8 +13,8 @@ import {
   Droplet,
   Calendar,
   AlertCircle,
-  X,
 } from "lucide-react";
+import { Dialog } from "../../../components/dialog";
 import { fetchToday, createCustomMeal, deleteCustomMeal } from "../../../lib/api";
 
 export default function NutritionClientView({ clients = [] }) {
@@ -28,6 +28,8 @@ export default function NutritionClientView({ clients = [] }) {
 
   // Custom meal modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [formCategory, setFormCategory] = useState("LUNCH");
   const [formFoodName, setFormFoodName] = useState("");
   const [formPortion, setFormPortion] = useState("");
@@ -94,13 +96,23 @@ export default function NutritionClientView({ clients = [] }) {
     }
   }
 
-  async function handleDeleteCustomMeal(id) {
-    if (!confirm("Apakah Anda yakin ingin menghapus custom meal ini?")) return;
+  function handleDeleteCustomMeal(id) {
+    setPendingDeleteId(id);
+  }
+
+  async function confirmDeleteCustomMeal() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    setError("");
     try {
-      await deleteCustomMeal(id);
+      await deleteCustomMeal(pendingDeleteId);
+      setPendingDeleteId(null);
       await loadData(selectedClientId, date);
     } catch (err) {
-      alert(err.message || "Gagal menghapus custom meal.");
+      setError(err.message || "Gagal menghapus makanan kustom.");
+      setPendingDeleteId(null);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -395,24 +407,44 @@ export default function NutritionClientView({ clients = [] }) {
         </>
       )}
 
-      {/* MODAL DIALOG CATAT CUSTOM MEAL */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#202324] p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-[#12E6DF]" />
-                Catat Makanan Kustom
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* MODAL KONFIRMASI HAPUS MAKANAN KUSTOM */}
+      <Dialog
+        open={Boolean(pendingDeleteId)}
+        onClose={() => !deleting && setPendingDeleteId(null)}
+        title="Hapus Makanan Kustom?"
+        icon={<Trash2 className="w-5 h-5 text-red-400" />}
+        maxWidth="max-w-sm"
+      >
+        <p className="mt-4 text-sm text-gray-300">
+          Catatan makanan kustom ini akan dihapus dari ringkasan nutrisi harian klien.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => setPendingDeleteId(null)}
+            className="button button-secondary text-xs"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={confirmDeleteCustomMeal}
+            className="button text-xs bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500/30"
+          >
+            {deleting ? "Menghapus..." : "Ya, Hapus"}
+          </button>
+        </div>
+      </Dialog>
 
+      {/* MODAL DIALOG CATAT CUSTOM MEAL */}
+      <Dialog
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Catat Makanan Kustom"
+        icon={<PlusCircle className="w-5 h-5 text-[#12E6DF]" />}
+      >
             {formError && (
               <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
                 {formError}
@@ -421,26 +453,28 @@ export default function NutritionClientView({ clients = [] }) {
 
             <form onSubmit={handleAddCustomMeal} className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                <label htmlFor="cm-category" className="block text-xs font-semibold text-gray-300 mb-1">
                   Kategori Waktu Makan
                 </label>
                 <select
+                  id="cm-category"
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
                 >
-                  <option value="BREAKFAST">Sarapan (Breakfast)</option>
-                  <option value="LUNCH">Makan Siang (Lunch)</option>
-                  <option value="DINNER">Makan Malam (Dinner)</option>
-                  <option value="SNACK">Camilan (Snack)</option>
+                  <option value="BREAKFAST">Sarapan</option>
+                  <option value="LUNCH">Makan Siang</option>
+                  <option value="DINNER">Makan Malam</option>
+                  <option value="SNACK">Camilan</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                <label htmlFor="cm-food-name" className="block text-xs font-semibold text-gray-300 mb-1">
                   Nama Makanan
                 </label>
                 <input
+                  id="cm-food-name"
                   type="text"
                   value={formFoodName}
                   onChange={(e) => setFormFoodName(e.target.value)}
@@ -451,10 +485,11 @@ export default function NutritionClientView({ clients = [] }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1">
+                <label htmlFor="cm-portion" className="block text-xs font-semibold text-gray-300 mb-1">
                   Deskripsi Porsi (Opsional)
                 </label>
                 <input
+                  id="cm-portion"
                   type="text"
                   value={formPortion}
                   onChange={(e) => setFormPortion(e.target.value)}
@@ -465,10 +500,11 @@ export default function NutritionClientView({ clients = [] }) {
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-[11px] font-semibold text-amber-300 mb-1">
+                  <label htmlFor="cm-calories" className="block text-[11px] font-semibold text-amber-300 mb-1">
                     Kalori (kkal)
                   </label>
                   <input
+                    id="cm-calories"
                     type="number"
                     min="0"
                     value={formCalories}
@@ -479,10 +515,11 @@ export default function NutritionClientView({ clients = [] }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#12E6DF] mb-1">
+                  <label htmlFor="cm-protein" className="block text-[11px] font-semibold text-[#12E6DF] mb-1">
                     Protein (gram)
                   </label>
                   <input
+                    id="cm-protein"
                     type="number"
                     min="0"
                     value={formProtein}
@@ -493,10 +530,11 @@ export default function NutritionClientView({ clients = [] }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-emerald-300 mb-1">
+                  <label htmlFor="cm-carbs" className="block text-[11px] font-semibold text-emerald-300 mb-1">
                     Karbohidrat (gram)
                   </label>
                   <input
+                    id="cm-carbs"
                     type="number"
                     min="0"
                     value={formCarbs}
@@ -507,10 +545,11 @@ export default function NutritionClientView({ clients = [] }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-rose-300 mb-1">
+                  <label htmlFor="cm-fats" className="block text-[11px] font-semibold text-rose-300 mb-1">
                     Lemak (gram)
                   </label>
                   <input
+                    id="cm-fats"
                     type="number"
                     min="0"
                     value={formFats}
@@ -534,13 +573,11 @@ export default function NutritionClientView({ clients = [] }) {
                   disabled={formSubmitting}
                   className="button button-primary text-xs"
                 >
-                  {formSubmitting ? "Menyimpan..." : "Simpan Custom Meal"}
+                  {formSubmitting ? "Menyimpan..." : "Simpan Makanan"}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Dialog>
     </div>
   );
 }

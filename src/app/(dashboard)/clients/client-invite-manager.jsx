@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus, Copy, Check, Clock, AlertCircle, X, KeyRound } from "lucide-react";
+import { UserPlus, Copy, Check, Clock, AlertCircle, KeyRound } from "lucide-react";
+import { Dialog } from "../../../components/dialog";
 import {
   createTrainerInvite,
   fetchTrainerInvites,
@@ -153,23 +154,12 @@ export default function ClientInviteManager() {
       </div>
 
       {/* Modal Dialog Undang Klien */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#202324] p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-[#12E6DF]" />
-                Undang Klien Baru
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <Dialog
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Undang Klien Baru"
+        icon={<UserPlus className="w-5 h-5 text-[#12E6DF]" />}
+      >
             <p className="mt-3 text-xs text-gray-400">
               Masukkan email klien. Undangan akan berstatus <strong>PENDING</strong> dan dikirim ke notifikasi aplikasi mobile serta email klien hingga klien menyetujuinya.
             </p>
@@ -255,9 +245,7 @@ export default function ClientInviteManager() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Dialog>
 
       {/* Panel Daftar Undangan & Permintaan Masuk */}
       {showInvitesList && (

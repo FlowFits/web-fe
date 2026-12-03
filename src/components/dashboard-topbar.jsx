@@ -89,8 +89,17 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
         setNotifOpen(false);
       }
     }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setNotifOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [notifOpen]);
 
   function handleSearchSubmit(event) {
@@ -112,19 +121,19 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
   }
 
   return (
-    <header className="topbar">
-      <div className="flex items-center gap-3">
+    <header className="topbar gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"
           aria-label="Buka navigasi"
           aria-expanded={menuOpen}
           onClick={onMenuToggle}
-          className="icon-button md:hidden"
+          className="icon-button shrink-0 md:hidden"
         >
           <Menu className="icon" />
         </button>
 
-        <form className="search-box" onSubmit={handleSearchSubmit} role="search">
+        <form className="search-box min-w-0 flex-1 max-w-sm" onSubmit={handleSearchSubmit} role="search">
           <Search className="icon" />
           <label htmlFor="topbar-client-search" className="sr-only">
             Cari klien
@@ -142,10 +151,11 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
       <div className="topbar-actions">
         <Link
           href="/clients"
-          className="button button-primary button-compact"
+          aria-label="Undang klien baru"
+          className="button button-primary button-compact shrink-0"
         >
           <Plus className="icon" />
-          <span>Klien baru</span>
+          <span className="hidden sm:inline">Klien baru</span>
         </Link>
 
         <div className="relative" ref={notifRef}>
