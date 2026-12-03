@@ -37,6 +37,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [trainerCode, setTrainerCode] = useState("");
   const [selectedFocuses, setSelectedFocuses] = useState([]);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [legalDialog, setLegalDialog] = useState(null);
@@ -68,6 +69,7 @@ export default function RegisterForm() {
         email: form.elements.email.value,
         password: form.elements.password.value,
         role: "TRAINER",
+        trainerCode: trainerCode.trim() || undefined,
       });
       router.push("/dashboard");
     } catch (err) {
@@ -156,6 +158,24 @@ export default function RegisterForm() {
             ))}
           </div>
           <span className="pw-strength-label">{strength.label}</span>
+        </div>
+      </div>
+
+      <div className="auth-field">
+        <div className="auth-field-header">
+          <label htmlFor="register-trainer-code">Kode Akses Trainer</label>
+        </div>
+        <div className="auth-input-wrap">
+          <LockKeyhole className="auth-input-icon" />
+          <input
+            id="register-trainer-code"
+            name="trainerCode"
+            type="text"
+            placeholder="Masukkan kode akses dari admin/studio"
+            value={trainerCode}
+            onChange={(e) => setTrainerCode(e.target.value)}
+            autoComplete="off"
+          />
         </div>
       </div>
 
