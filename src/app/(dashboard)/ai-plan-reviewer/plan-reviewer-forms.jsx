@@ -334,6 +334,12 @@ export function ReportSummary({ report }) {
       <p>
         Meal: {report.mealCompleted}/{report.mealTotal} ({report.mealPercentage}%)
       </p>
+      {report.mealIntake?.daysOverTarget > 0 && (
+        <p className="text-amber-300">
+          Asupan melebihi target harian pada {report.mealIntake.daysOverTarget} hari
+          (total kelebihan {report.mealIntake.totalExcessCalories} kkal).
+        </p>
+      )}
       <p>
         Langkah: {report.stepTotal}/{report.stepTargetTotal} (
         {report.stepPercentage}%) &middot; tidak masuk skor
