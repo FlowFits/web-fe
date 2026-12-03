@@ -16,8 +16,8 @@ export default async function DashboardLayout({ children }) {
     throw error;
   }
 
-  // Pastikan hanya trainer yang dapat mengakses dashboard web.
-  if (!user || user.role !== "TRAINER") {
+  // Pastikan hanya TRAINER atau ADMIN yang dapat mengakses dashboard web.
+  if (!user || (user.role !== "TRAINER" && user.role !== "ADMIN")) {
     redirect("/login");
   }
 

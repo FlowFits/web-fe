@@ -83,9 +83,9 @@ export async function POST(request) {
     );
   }
 
-  if (user.role !== "TRAINER") {
+  if (user.role !== "TRAINER" && user.role !== "ADMIN") {
     return NextResponse.json(
-      { message: "Akun ini tidak memiliki akses ke dashboard trainer." },
+      { message: "Akun ini tidak memiliki akses ke dashboard web." },
       { status: 403 }
     );
   }

@@ -26,11 +26,11 @@ export default async function UsersPage() {
     if (err.status === 401) {
       redirect("/login");
     }
+    if (err.status === 403) {
+      redirect("/clients");
+    }
 
-    error =
-      err.status === 403
-        ? "Kamu tidak memiliki akses untuk melihat daftar pengguna."
-        : err.message || "Gagal mengambil daftar pengguna.";
+    error = err.message || "Gagal mengambil daftar pengguna.";
   }
 
   return (

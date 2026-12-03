@@ -20,7 +20,7 @@ import { logout, useUser } from "../lib/api";
 const navigation = [
   { href: "/dashboard", label: "Client Overview", Icon: LayoutDashboard },
   { href: "/clients", label: "Clients", Icon: Users },
-  { href: "/users", label: "Users", Icon: UserRound },
+  { href: "/users", label: "Users", Icon: UserRound, adminOnly: true },
   { href: "/nutrition-plans", label: "Nutrition & Macros", Icon: Utensils },
   { href: "/client-progress", label: "Client Progress", Icon: LineChart },
   { href: "/analytics", label: "Analytics", Icon: BarChart3 },
@@ -40,16 +40,19 @@ export function DashboardSidebar({ onNavigate }) {
     router.refresh();
   }
 
+  const isAdmin = user?.role === "ADMIN";
+  const visibleNavigation = navigation.filter((item) => !item.adminOnly || isAdmin);
+
   return (
     <div className="flex h-full flex-col">
       <Brand />
 
       <p className="mb-3 mt-8 text-xs uppercase tracking-widest text-gray-500">
-        Personal Trainer
+        {isAdmin ? "Studio Admin" : "Personal Trainer"}
       </p>
 
       <nav className="space-y-2" aria-label="Navigasi utama">
-        {navigation.map(({ href, label, Icon }) => (
+        {visibleNavigation.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}

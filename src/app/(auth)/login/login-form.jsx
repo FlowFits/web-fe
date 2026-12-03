@@ -22,12 +22,12 @@ export default function LoginForm() {
     const password = form.elements.password.value;
     try {
       const data = await login(email, password, remember);
-      if (data?.role !== "TRAINER") {
+      if (data?.role !== "TRAINER" && data?.role !== "ADMIN") {
         await logout();
-        setError("Akun ini tidak memiliki akses ke dashboard trainer.");
+        setError("Akun ini tidak memiliki akses ke dashboard web.");
         return;
       }
-      router.push("/dashboard");
+      router.push(data?.role === "ADMIN" ? "/users" : "/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");
     } finally {
