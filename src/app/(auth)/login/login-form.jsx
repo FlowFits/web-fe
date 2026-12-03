@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, AlertCircle, Check, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { login } from "../../../lib/api";
+import { login, logout } from "../../../lib/api";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -18,10 +18,15 @@ export default function LoginForm() {
     setError("");
     setLoading(true);
     const form = e.currentTarget;
-    const email = form.elements.email.value;
+    const email = form.elements.email.value.trim();
     const password = form.elements.password.value;
     try {
-      await login(email, password, remember);
+      const data = await login(email, password, remember);
+      if (data?.role !== "TRAINER") {
+        await logout();
+        setError("Akun ini tidak memiliki akses ke dashboard trainer.");
+        return;
+      }
       router.push("/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");

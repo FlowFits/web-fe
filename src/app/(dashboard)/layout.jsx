@@ -1,26 +1,24 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { redirect } from "next/navigation";
 import { DashboardShell } from "../../components/dashboard-shell";
-import { useToken } from "../../lib/api";
+import { serverGet } from "../../lib/server-api";
 
-export default function DashboardLayout({ children }) {
-  const router = useRouter();
-  const token = useToken();
+export default async function DashboardLayout({ children }) {
+  let user;
 
-  useEffect(() => {
-    if (!token) {
-      router.replace("/login");
+  try {
+    const response = await serverGet("/auth/me");
+    user = response?.data?.user;
+  } catch (error) {
+    if (error.status === 401 || error.status === 403) {
+      redirect("/login");
     }
-  }, [token, router]);
 
-  if (!token) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-sm text-gray-400">Memuat...</p>
-      </div>
-    );
+    throw error;
+  }
+
+  // Pastikan hanya trainer yang dapat mengakses dashboard web.
+  if (!user || user.role !== "TRAINER") {
+    redirect("/login");
   }
 
   return <DashboardShell>{children}</DashboardShell>;
