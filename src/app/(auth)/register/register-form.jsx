@@ -31,7 +31,6 @@ function getPasswordStrength(password) {
   if (!password) return { label: "Belum diisi", level: 0 };
 
   let score = 0;
-
   if (password.length >= 8) score++;
   if (/[A-Z]/.test(password)) score++;
   if (/[0-9]/.test(password)) score++;
@@ -50,6 +49,7 @@ export default function RegisterForm() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [trainerCode, setTrainerCode] = useState("");
   const [selectedFocuses, setSelectedFocuses] = useState([]);
   const [clientRange, setClientRange] = useState("6 – 20");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -84,6 +84,11 @@ export default function RegisterForm() {
       return;
     }
 
+    if (!trainerCode.trim()) {
+      setError("Kode akses Trainer wajib diisi.");
+      return;
+    }
+
     if (!agreedToTerms) {
       setError("Silakan setujui ketentuan layanan terlebih dahulu.");
       return;
@@ -97,6 +102,7 @@ export default function RegisterForm() {
         email,
         password,
         role: "TRAINER",
+        trainerCode: trainerCode.trim(),
       });
 
       router.push("/dashboard");
@@ -162,6 +168,29 @@ export default function RegisterForm() {
         </div>
       </div>
 
+      {/* TRAINER ACCESS CODE */}
+      <div className="auth-field">
+        <div className="auth-field-header">
+          <label htmlFor="trainer-code">Kode Akses Trainer</label>
+          <span>Wajib</span>
+        </div>
+
+        <div className="auth-input-wrap">
+          <LockKeyhole className="auth-input-icon" />
+
+          <input
+            id="trainer-code"
+            name="trainerCode"
+            type="password"
+            placeholder="Masukkan kode akses Trainer"
+            autoComplete="off"
+            required
+            value={trainerCode}
+            onChange={(e) => setTrainerCode(e.target.value)}
+          />
+        </div>
+      </div>
+
       {/* PHONE */}
       <div className="auth-field">
         <div className="auth-field-header">
@@ -194,12 +223,7 @@ export default function RegisterForm() {
             className="auth-password-toggle"
             onClick={() => setShowPassword((value) => !value)}
           >
-            {showPassword ? (
-              <EyeOff size={14} />
-            ) : (
-              <Eye size={14} />
-            )}
-
+            {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
             {showPassword ? "Sembunyikan" : "Tampilkan"}
           </button>
         </div>

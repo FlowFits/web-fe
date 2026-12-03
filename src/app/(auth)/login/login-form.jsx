@@ -1,10 +1,19 @@
+
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, AlertCircle, Check, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { login } from "../../../lib/api";
+import {
+  ArrowRight,
+  AlertCircle,
+  Check,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
+import { login, logout } from "../../../lib/api";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -17,11 +26,23 @@ export default function LoginForm() {
     e.preventDefault();
     setError("");
     setLoading(true);
+
     const form = e.currentTarget;
-    const email = form.elements.email.value;
+    const email = form.elements.email.value.trim();
     const password = form.elements.password.value;
+
     try {
-      await login(email, password, remember);
+      const data = await login(email, password, remember);
+
+      // Hanya akun TRAINER yang boleh masuk dashboard web.
+      if (data?.role !== "TRAINER") {
+        await logout();
+        setError(
+          "Akun ini tidak memiliki akses ke dashboard trainer."
+        );
+        return;
+      }
+
       router.push("/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");
@@ -59,7 +80,12 @@ export default function LoginForm() {
       <div className="auth-field">
         <div className="auth-field-header">
           <label htmlFor="login-password">Kata Sandi</label>
-          <Link href="/forgot-password" className="auth-field-link">Lupa Password?</Link>
+          <Link
+            href="/forgot-password"
+            className="auth-field-link"
+          >
+            Lupa Password?
+          </Link>
         </div>
         <div className="auth-input-wrap">
           <LockKeyhole className="auth-input-icon" />
@@ -75,9 +101,17 @@ export default function LoginForm() {
             type="button"
             className="auth-toggle-pw"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={
+              showPassword
+                ? "Sembunyikan kata sandi"
+                : "Tampilkan kata sandi"
+            }
           >
-            {showPassword ? <EyeOff className="icon" /> : <Eye className="icon" />}
+            {showPassword ? (
+              <EyeOff className="icon" />
+            ) : (
+              <Eye className="icon" />
+            )}
           </button>
         </div>
       </div>
