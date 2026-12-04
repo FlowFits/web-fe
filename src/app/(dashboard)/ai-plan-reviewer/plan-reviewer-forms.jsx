@@ -362,11 +362,21 @@ export function ReportSummary({ report }) {
 
 export function OverridePlanForm({ plan }) {
   const [state, formAction] = useActionState(overridePlanAction, null);
+  const [jsonError, setJsonError] = useState("");
 
   const initialResponse = plan.aiRawResponse ?? plan.ai_raw_response ?? {};
   const isPublished = Boolean(plan.published_at ?? plan.publishedAt);
+  const lockAtRaw = plan.edit_locked_at ?? plan.editLockedAt;
+  const lockAtDate = lockAtRaw ? new Date(lockAtRaw) : null;
+  const isLockPast =
+    lockAtDate != null &&
+    !Number.isNaN(lockAtDate.getTime()) &&
+    lockAtDate <= new Date();
   const isLocked = Boolean(
-    plan.isEditLocked ?? plan.edit_locked_at ?? plan.editLockedAt
+    plan.isEditLocked === true ||
+      plan.review_state === "LOCKED" ||
+      plan.reviewState === "LOCKED" ||
+      isLockPast
   );
 
   let formattedResponse = "";
@@ -445,6 +455,19 @@ export function OverridePlanForm({ plan }) {
             rows={8}
             placeholder="Masukkan JSON plan..."
             spellCheck={false}
+            onChange={(e) => {
+              const raw = e.target.value.trim();
+              if (!raw) {
+                setJsonError("");
+                return;
+              }
+              try {
+                JSON.parse(raw);
+                setJsonError("");
+              } catch (err) {
+                setJsonError(`Format JSON tidak valid: ${err.message}`);
+              }
+            }}
             style={{
               width: "100%",
               marginTop: 8,
@@ -452,17 +475,22 @@ export function OverridePlanForm({ plan }) {
               borderRadius: 8,
               background: "#202324",
               color: "white",
-              border: "1px solid #454849",
+              border: jsonError ? "1px solid #f87171" : "1px solid #454849",
               fontFamily: "monospace",
               fontSize: 12,
               resize: "vertical",
             }}
           />
+          {jsonError && (
+            <p className="mt-1.5 text-xs text-red-400" role="alert">
+              {jsonError}
+            </p>
+          )}
         </div>
 
         <div style={{ marginTop: 16 }}>
-          <SubmitButton variant="secondary" disabled={isLocked}>
-            Save Override
+          <SubmitButton variant="secondary" disabled={isLocked || Boolean(jsonError)}>
+            Simpan Override
           </SubmitButton>
         </div>
 

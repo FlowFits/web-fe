@@ -98,7 +98,7 @@ export default async function ClientsPage({ searchParams }) {
                   className="panel"
                 >
                   <div>
-                    <p className="font-semibold">{clientName}</p>
+                    <p className="font-semibold text-white">{clientName}</p>
                     <p className="text-sm text-gray-400">
                       {client.client_email}
                     </p>
@@ -107,7 +107,7 @@ export default async function ClientsPage({ searchParams }) {
                   {clientId && (
                     <Link
                       href={`/clients/${clientId}`}
-                      className="text-sm font-semibold"
+                      className="text-sm font-semibold text-[#12e6df] hover:underline"
                     >
                       Lihat detail →
                     </Link>

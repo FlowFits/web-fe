@@ -138,9 +138,9 @@ export default function SettingsForm() {
           </div>
 
           <div>
-            <h2 className="text-lg font-bold">Profile Information</h2>
+            <h2 className="text-lg font-bold">Informasi Profil</h2>
             <p className="text-sm text-gray-400">
-              Update your account information.
+              Perbarui informasi akun Anda.
             </p>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function SettingsForm() {
               htmlFor="fullName"
               className="mb-2 block text-sm font-medium"
             >
-              Full Name
+              Nama Lengkap
             </label>
 
             <input
@@ -159,7 +159,7 @@ export default function SettingsForm() {
               type="text"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
-              placeholder="Enter your full name"
+              placeholder="Masukkan nama lengkap"
               required
               className="w-full rounded-lg border border-white/10 bg-[#202324] px-4 py-3 text-sm text-white outline-none focus:border-[#12e6df]"
             />
@@ -170,7 +170,7 @@ export default function SettingsForm() {
               htmlFor="email"
               className="mb-2 block text-sm font-medium"
             >
-              Email Address
+              Alamat Email
             </label>
 
             <input
@@ -182,7 +182,7 @@ export default function SettingsForm() {
             />
 
             <p className="mt-1 text-xs text-gray-500">
-              Email address cannot be changed here.
+              Alamat email tidak dapat diubah dari halaman ini.
             </p>
           </div>
 
@@ -191,7 +191,7 @@ export default function SettingsForm() {
               htmlFor="avatarUrl"
               className="mb-2 block text-sm font-medium"
             >
-              Avatar URL
+              URL Foto Profil (Avatar)
             </label>
 
             <input
@@ -206,7 +206,7 @@ export default function SettingsForm() {
 
           <div>
             <label className="mb-2 block text-sm font-medium">
-              Account Role
+              Peran Akun
             </label>
 
             <div className="w-full rounded-lg border border-white/10 bg-[#292d2e] px-4 py-3 text-sm text-gray-400">

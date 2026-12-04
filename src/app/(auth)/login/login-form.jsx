@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, AlertCircle, Check, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { clearSession, login } from "../../../lib/api";
+import { login, logout } from "../../../lib/api";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -16,20 +16,30 @@ export default function LoginForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
     const form = e.currentTarget;
-    const email = form.elements.email.value;
+    const email = form.elements.email.value.trim();
     const password = form.elements.password.value;
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Masukkan alamat email yang valid.");
+      return;
+    }
+    if (!password) {
+      setError("Kata sandi wajib diisi.");
+      return;
+    }
+
+    setLoading(true);
     try {
       const data = await login(email, password, remember);
-      if (data?.user?.role && data.user.role !== "TRAINER") {
-        await clearSession();
+      if (data?.role !== "TRAINER" && data?.role !== "ADMIN") {
+        await logout();
         setError(
           "Portal web hanya untuk Personal Trainer. Akun klien silakan masuk melalui aplikasi mobile FlowFits."
         );
         return;
       }
-      router.push("/dashboard");
+      router.push(data?.role === "ADMIN" ? "/users" : "/dashboard");
     } catch (err) {
       setError(err.message || "Email atau kata sandi salah.");
     } finally {

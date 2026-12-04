@@ -5,10 +5,10 @@ export default function SettingsPage() {
     <>
       <section className="page-heading">
         <div>
-          <p className="eyebrow">ACCOUNT SETTINGS</p>
-          <h1>Settings &amp; Profile</h1>
+          <p className="eyebrow">PENGATURAN AKUN</p>
+          <h1>Pengaturan &amp; Profil</h1>
           <p>
-            Manage your profile information and account session.
+            Kelola informasi profil, peran akun, dan sesi login Anda.
           </p>
         </div>
       </section>

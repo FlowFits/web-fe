@@ -14,14 +14,6 @@ import {
 } from "lucide-react";
 import { register } from "../../../lib/api";
 
-const CLIENT_RANGES = ["1 – 5", "6 – 20", "21 – 50", "50+"];
-const FOCUSES = [
-  "Hypertrophy & Bodybuilding",
-  "Fat Loss / Weight Management",
-  "Strength & Powerlifting",
-  "Rehab & Functional",
-];
-
 function getPasswordStrength(pw) {
   if (!pw) return { label: "Belum diisi", level: 0 };
   let score = 0;
@@ -37,7 +29,7 @@ export default function RegisterForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [password, setPassword] = useState("");
-  const [selectedFocuses, setSelectedFocuses] = useState([]);
+  const [trainerCode, setTrainerCode] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [legalDialog, setLegalDialog] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -45,15 +37,29 @@ export default function RegisterForm() {
 
   const strength = getPasswordStrength(password);
 
-  function toggleFocus(focus) {
-    setSelectedFocuses((curr) =>
-      curr.includes(focus) ? curr.filter((f) => f !== focus) : [...curr, focus]
-    );
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+
+    const form = e.currentTarget;
+    const fullName = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const pw = form.elements.password.value;
+
+    if (fullName.length < 2) {
+      setError("Nama lengkap minimal 2 karakter.");
+      return;
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Masukkan alamat email yang valid.");
+      return;
+    }
+
+    if (pw.length < 8) {
+      setError("Kata sandi minimal 8 karakter.");
+      return;
+    }
 
     if (!agreedToTerms) {
       setError("Anda harus menyetujui ketentuan layanan untuk melanjutkan.");
@@ -61,13 +67,13 @@ export default function RegisterForm() {
     }
 
     setLoading(true);
-    const form = e.currentTarget;
     try {
       await register({
-        fullName: form.elements.name.value,
-        email: form.elements.email.value,
-        password: form.elements.password.value,
+        fullName,
+        email,
+        password: pw,
         role: "TRAINER",
+        trainerCode: trainerCode.trim() || undefined,
       });
       router.push("/dashboard");
     } catch (err) {
@@ -159,37 +165,23 @@ export default function RegisterForm() {
         </div>
       </div>
 
-      <fieldset className="auth-fieldset">
-        <legend>Jumlah Klien yang Sedang Dibina</legend>
-        <div className="auth-choice-grid">
-          {CLIENT_RANGES.map((range) => (
-            <label key={range} className="auth-choice">
-              <input type="radio" name="clients" value={range} />
-              <span>{range} Klien</span>
-            </label>
-          ))}
+      <div className="auth-field">
+        <div className="auth-field-header">
+          <label htmlFor="register-trainer-code">Kode Akses Trainer</label>
         </div>
-      </fieldset>
-
-      <fieldset className="auth-fieldset">
-        <legend>Fokus Coaching Utama</legend>
-        <div className="auth-chips">
-          {FOCUSES.map((focus) => {
-            const active = selectedFocuses.includes(focus);
-            return (
-              <button
-                type="button"
-                key={focus}
-                onClick={() => toggleFocus(focus)}
-                className={`auth-chip ${active ? "auth-chip--active" : ""}`}
-              >
-                {active && <Check className="auth-chip-check" />}
-                {focus}
-              </button>
-            );
-          })}
+        <div className="auth-input-wrap">
+          <LockKeyhole className="auth-input-icon" />
+          <input
+            id="register-trainer-code"
+            name="trainerCode"
+            type="text"
+            placeholder="Masukkan kode akses dari admin/studio"
+            value={trainerCode}
+            onChange={(e) => setTrainerCode(e.target.value)}
+            autoComplete="off"
+          />
         </div>
-      </fieldset>
+      </div>
 
       <label className="auth-checkbox">
         <input

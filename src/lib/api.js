@@ -179,10 +179,16 @@ export async function login(email, password, remember = false) {
 }
 
 // Register
-export async function register({ fullName, email, password, role }) {
+export async function register({ fullName, email, password, role, trainerCode }) {
   const res = await api("/auth/register", {
     method: "POST",
-    body: { fullName, email, password, role },
+    body: {
+      fullName,
+      email,
+      password,
+      role,
+      ...(trainerCode ? { trainerCode } : {}),
+    },
   });
 
   const { token, user } = res.data;
@@ -289,6 +295,18 @@ export async function fetchTrainerInvites() {
   return api("/trainer/invites");
 }
 
+export async function approveTrainerInvite(inviteId) {
+  return api(`/trainer/invites/${encodeURIComponent(inviteId)}/approve`, {
+    method: "POST",
+  });
+}
+
+export async function rejectTrainerInvite(inviteId) {
+  return api(`/trainer/invites/${encodeURIComponent(inviteId)}/reject`, {
+    method: "POST",
+  });
+}
+
 export async function acceptInvite(inviteCode) {
   return api("/invites/accept", {
     method: "POST",
@@ -298,12 +316,11 @@ export async function acceptInvite(inviteCode) {
 
 function subscribe(callback) {
   if (typeof window === "undefined") return () => {};
-  const handler = () => callback();
-  window.addEventListener("storage", handler);
-  window.addEventListener(SESSION_EVENT, handler);
+  window.addEventListener(SESSION_EVENT, callback);
+  window.addEventListener("storage", callback);
   return () => {
-    window.removeEventListener("storage", handler);
-    window.removeEventListener(SESSION_EVENT, handler);
+    window.removeEventListener(SESSION_EVENT, callback);
+    window.removeEventListener("storage", callback);
   };
 }
 

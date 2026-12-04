@@ -98,7 +98,7 @@ export default async function AiPlanReviewerPage() {
         </div>
       </section>
 
-      <section className="panel" style={{ padding: 20 }}>
+      <section className="panel mb-6" style={{ padding: 20 }}>
         <h2 className="text-lg font-bold">Generate Plan Baru</h2>
         <p className="mt-1 text-sm text-gray-400">
           Week 1 langsung dipublish setelah validasi. Week 2 dan seterusnya
