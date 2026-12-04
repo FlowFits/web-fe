@@ -340,6 +340,15 @@ export function ReportSummary({ report }) {
           (total kelebihan {report.mealIntake.totalExcessCalories} kkal).
         </p>
       )}
+      {report.mealSubstitutions?.count > 0 && (
+        <p className="text-gray-400">
+          {report.mealSubstitutions.count} makan diganti custom meal
+          {report.mealSubstitutions.categories?.length
+            ? ` (${report.mealSubstitutions.categories.join(", ")})`
+            : ""}
+          .
+        </p>
+      )}
       <p>
         Langkah: {report.stepTotal}/{report.stepTargetTotal} (
         {report.stepPercentage}%) &middot; tidak masuk skor
