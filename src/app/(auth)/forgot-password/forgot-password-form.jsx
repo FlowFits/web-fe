@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, AlertCircle, CheckCircle2, KeyRound, LockKeyhole, Mail } from "lucide-react";
 import { sendOtp, resetPassword } from "../../../lib/api";
@@ -16,6 +16,13 @@ export default function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   async function handleSendOtp(e) {
     e.preventDefault();
@@ -90,7 +97,7 @@ export default function ForgotPasswordForm() {
     try {
       await resetPassword(email, otp, newPassword);
       setSuccessMsg("Kata sandi berhasil diperbarui! Mengalihkan ke halaman login...");
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         router.push("/login");
       }, 2000);
     } catch (err) {

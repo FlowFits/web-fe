@@ -15,7 +15,9 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
+import { toast } from "sonner";
 import { logout, useUser } from "../lib/api";
+import { cn } from "../lib/utils";
 
 const navigation = [
   { href: "/dashboard", label: "Ringkasan", Icon: LayoutDashboard },
@@ -37,22 +39,33 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
 
   async function handleLogout() {
     await logout();
+    toast.success("Berhasil keluar dari akun.");
     router.replace("/login");
     router.refresh();
   }
 
   const isAdmin = user?.role === "ADMIN";
   const visibleNavigation = navigation.filter((item) => !item.adminOnly || isAdmin);
+  const displayName =
+    user?.full_name || user?.fullName || (isAdmin ? "Admin Studio" : "Personal Trainer");
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
   return (
     <div className="flex h-full flex-col">
-      <Brand />
+      <div className="px-1">
+        <Brand />
+      </div>
 
-      <p className="mb-3 mt-8 text-xs uppercase tracking-widest text-gray-500">
-        {isAdmin ? "Admin Studio" : "Personal Trainer"}
+      <p className="mb-2.5 mt-7 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+        {isAdmin ? "Admin Studio" : "Trainer Workspace"}
       </p>
 
-      <nav className="space-y-2" aria-label="Navigasi utama">
+      <nav className="space-y-1 flex-1" aria-label="Navigasi utama">
         {visibleNavigation.map(({ href, label, Icon }) => {
           const isActive =
             pathname === href ||
@@ -62,31 +75,46 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
               key={href}
               href={href}
               onClick={onNavigate}
-              className={`nav-link${isActive ? " active" : ""}`}
+              className={cn(
+                "group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150",
+                isActive
+                  ? "bg-[#12E6DF]/12 text-[#12E6DF] font-semibold shadow-[inset_3px_0_0_#12E6DF]"
+                  : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+              )}
             >
-              <Icon className="icon" />
-              <span>{label}</span>
+              <Icon
+                className={cn(
+                  "h-4 w-4 shrink-0 transition-colors",
+                  isActive ? "text-[#12E6DF]" : "text-zinc-500 group-hover:text-zinc-200"
+                )}
+                aria-hidden="true"
+              />
+              <span className="truncate">{label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="sidebar-profile mt-6">
-        <p className="text-sm font-semibold">
-          {user?.full_name || user?.fullName || (isAdmin ? "Admin Studio" : "Personal Trainer")}
-        </p>
-
-        <p className="mt-1 text-xs text-gray-400">
-          {user?.email || "Akun FlowFits"}
-        </p>
+      <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#1A1E20] p-3.5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#12E6DF]/15 border border-[#12E6DF]/30 text-xs font-bold text-[#12E6DF]">
+            {initials || "FF"}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">{displayName}</p>
+            <p className="truncate text-xs text-zinc-400">
+              {user?.email || "Akun FlowFits"}
+            </p>
+          </div>
+        </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="logout-link"
-          aria-label="Keluar"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:border-red-500/35 hover:bg-red-500/12 hover:text-red-300 cursor-pointer"
         >
-          <LogOut className="icon" />
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Keluar</span>
         </button>
       </div>
     </div>

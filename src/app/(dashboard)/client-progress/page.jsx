@@ -1,6 +1,17 @@
 import { redirect } from "next/navigation";
 import { serverGet } from "../../../lib/server-api";
-import { TrendingUp, Footprints, CalendarDays, Weight } from "lucide-react";
+import { CalendarDays, Footprints, TrendingUp, Users, Weight } from "lucide-react";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  StatCard,
+} from "../../../components/ui";
+import { EmptyState } from "../../../components/empty-state";
+import { ClientProgressSelector, ProgressAreaChart } from "./progress-charts";
 
 function formatNumber(value, decimals = 0) {
   return Number(value ?? 0).toLocaleString("id-ID", {
@@ -11,243 +22,32 @@ function formatNumber(value, decimals = 0) {
 
 function formatDate(value) {
   if (!value) return "-";
-
   const raw =
     value instanceof Date
       ? value.toISOString().slice(0, 10)
       : String(value).slice(0, 10);
-
   const date = new Date(`${raw}T00:00:00`);
-
   if (Number.isNaN(date.getTime())) return raw;
-
   return date.toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "short",
+    year: "numeric",
   });
 }
 
 function normalizeHistory(history, valueKeys) {
   if (!Array.isArray(history)) return [];
-
   return history
     .map((item) => {
       const valueKey = valueKeys.find(
         (key) => item[key] !== undefined && item[key] !== null
       );
-
       return {
         date: item.log_date ?? item.logDate,
         value: Number(valueKey ? item[valueKey] : NaN),
       };
     })
-    .filter(
-      (item) => item.date && Number.isFinite(item.value)
-    );
-}
-
-function HistoryChart({
-  title,
-  description,
-  data,
-  color,
-  unit,
-  decimals = 0,
-}) {
-  if (data.length === 0) {
-    return (
-      <section className="panel rounded-xl p-5">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <p className="mt-1 text-sm text-gray-400">
-          {description}
-        </p>
-
-        <div className="state-card mt-5">
-          <h3>Belum ada data</h3>
-          <p>
-            Grafik akan muncul setelah data pengukuran tercatat.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  const width = 680;
-  const height = 260;
-
-  const left = 65;
-  const right = 25;
-  const top = 25;
-  const bottom = 48;
-
-  const values = data.map((item) => item.value);
-
-  let minValue = Math.min(...values);
-  let maxValue = Math.max(...values);
-
-  if (minValue === maxValue) {
-    const padding = Math.max(Math.abs(minValue) * 0.1, 1);
-    minValue -= padding;
-    maxValue += padding;
-  } else {
-    const padding = (maxValue - minValue) * 0.12;
-    minValue -= padding;
-    maxValue += padding;
-  }
-
-  const chartWidth = width - left - right;
-  const chartHeight = height - top - bottom;
-
-  const coordinates = data.map((item, index) => {
-    const x =
-      left +
-      (index / Math.max(data.length - 1, 1)) * chartWidth;
-
-    const y =
-      top +
-      ((maxValue - item.value) / (maxValue - minValue)) *
-        chartHeight;
-
-    return { ...item, x, y };
-  });
-
-  const linePoints = coordinates
-    .map((point) => `${point.x},${point.y}`)
-    .join(" ");
-
-  const gridValues = Array.from(
-    { length: 5 },
-    (_, index) => maxValue - ((maxValue - minValue) / 4) * index
-  );
-
-  const labelIndexes = [
-    0,
-    Math.floor((data.length - 1) / 2),
-    data.length - 1,
-  ];
-
-  const uniqueLabelIndexes = [...new Set(labelIndexes)];
-
-  return (
-    <section className="panel min-w-0 rounded-xl p-4 md:p-6">
-      <div className="mb-5">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <p className="mt-1 text-sm text-gray-400">
-          {description}
-        </p>
-      </div>
-
-      <div className="w-full overflow-x-auto">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label={`${title} history chart`}
-          className="h-auto w-full"
-          style={{ minWidth: 300 }}
-        >
-          {gridValues.map((value, index) => {
-            const y = top + (index / 4) * chartHeight;
-
-            return (
-              <g key={index}>
-                <line
-                  x1={left}
-                  y1={y}
-                  x2={width - right}
-                  y2={y}
-                  stroke="#454849"
-                  strokeDasharray="4 5"
-                />
-
-                <text
-                  x={left - 10}
-                  y={y + 4}
-                  fill="#9CA3AF"
-                  fontSize="11"
-                  textAnchor="end"
-                >
-                  {formatNumber(value, decimals)}
-                </text>
-              </g>
-            );
-          })}
-
-          <polyline
-            points={linePoints}
-            fill="none"
-            stroke={color}
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {coordinates.map((point, index) => (
-            <g key={`${point.date}-${index}`}>
-              <circle
-                cx={point.x}
-                cy={point.y}
-                r="5"
-                fill={color}
-                stroke="#17191A"
-                strokeWidth="2"
-              >
-                <title>
-                  {formatDate(point.date)}:{" "}
-                  {formatNumber(point.value, decimals)} {unit}
-                </title>
-              </circle>
-            </g>
-          ))}
-
-          {uniqueLabelIndexes.map((index) => {
-            const point = coordinates[index];
-
-            return (
-              <text
-                key={index}
-                x={point.x}
-                y={height - 14}
-                fill="#9CA3AF"
-                fontSize="11"
-                textAnchor={
-                  index === 0
-                    ? "start"
-                    : index === data.length - 1
-                      ? "end"
-                      : "middle"
-                }
-              >
-                {formatDate(point.date)}
-              </text>
-            );
-          })}
-        </svg>
-      </div>
-
-      <div className="mt-3 flex items-center gap-2 text-xs text-gray-400">
-        <span
-          className="h-2 w-2 rounded-full"
-          style={{ background: color }}
-        />
-        {unit}
-      </div>
-    </section>
-  );
-}
-
-function MetricCard({ label, value, note, Icon }) {
-  return (
-    <article className="rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-gray-400">{label}</p>
-        <Icon className="icon text-[#12e6df]" />
-      </div>
-
-      <p className="my-3 text-2xl font-bold">{value}</p>
-
-      <p className="text-xs text-gray-500">{note}</p>
-    </article>
-  );
+    .filter((item) => item.date && Number.isFinite(item.value));
 }
 
 export default async function ClientProgressPage({ searchParams }) {
@@ -264,7 +64,6 @@ export default async function ClientProgressPage({ searchParams }) {
     if (error.status === 401) {
       redirect("/login");
     }
-
     clientsError =
       error.status === 403
         ? "Hanya trainer yang dapat melihat perkembangan klien."
@@ -274,12 +73,11 @@ export default async function ClientProgressPage({ searchParams }) {
   const selectedClient =
     clients.find(
       (client) =>
-        String(client.client_id ?? client.id) ===
-        String(requestedClientId)
+        String(client.client_id ?? client.id) === String(requestedClientId)
     ) ?? clients[0];
 
   const selectedClientId = selectedClient
-    ? selectedClient.client_id ?? selectedClient.id
+    ? String(selectedClient.client_id ?? selectedClient.id)
     : null;
 
   let stats = null;
@@ -290,284 +88,217 @@ export default async function ClientProgressPage({ searchParams }) {
       const response = await serverGet(
         `/clients/${encodeURIComponent(selectedClientId)}/stats?days=30`
       );
-
       stats = response?.data?.stats ?? null;
     } catch (error) {
       if (error.status === 401) {
         redirect("/login");
       }
-
-      statsError =
-        error.message || "Gagal mengambil statistik klien.";
+      statsError = error.message || "Gagal mengambil statistik klien.";
     }
   }
 
-  const weightHistory = normalizeHistory(
-    stats?.weightHistory,
-    ["logged_weight", "loggedWeight"]
-  );
-
-  const stepHistory = normalizeHistory(
-    stats?.stepHistory,
-    ["step_count", "stepCount"]
-  );
+  const weightHistory = normalizeHistory(stats?.weightHistory, [
+    "logged_weight",
+    "loggedWeight",
+  ]);
+  const stepHistory = normalizeHistory(stats?.stepHistory, [
+    "step_count",
+    "stepCount",
+  ]);
 
   const latestWeight = weightHistory.at(-1)?.value;
-
   const totalSteps =
     stats?.totalSteps ??
     stepHistory.reduce((sum, item) => sum + item.value, 0);
-
   const averageSteps =
     stats?.avgSteps ??
-    (stepHistory.length
-      ? Math.round(totalSteps / stepHistory.length)
-      : 0);
+    (stepHistory.length ? Math.round(totalSteps / stepHistory.length) : 0);
+  const daysTracked = stats?.daysTracked ?? stepHistory.length;
 
-  const daysTracked =
-    stats?.daysTracked ?? stepHistory.length;
+  const combinedDates = [
+    ...new Set([
+      ...weightHistory.map((item) => String(item.date).slice(0, 10)),
+      ...stepHistory.map((item) => String(item.date).slice(0, 10)),
+    ]),
+  ].sort((a, b) => b.localeCompare(a));
 
   return (
-    <>
-      {/* Page Heading */}
-      <section className="page-heading">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">PROGRESS MONITORING</p>
-
-          <h1>Client Progress</h1>
-
-          <p>
-            Monitor perkembangan berat badan dan aktivitas
-            klien berdasarkan data harian.
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
+            PEMANTAUAN PROGRES
+          </p>
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            Progres Klien
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">
+            Pantau tren berat badan dan aktivitas langkah harian klien selama 30 hari terakhir.
           </p>
         </div>
-      </section>
 
-      {/* Client Selector */}
-      <section className="panel mb-6 rounded-xl p-4">
-        <form
-          method="GET"
-          action="/client-progress"
-          className="flex flex-wrap items-end gap-3"
-        >
-          <div className="min-w-0 flex-1">
-            <label
-              htmlFor="clientId"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Select Client
-            </label>
+        <ClientProgressSelector
+          clients={clients}
+          selectedClientId={selectedClientId}
+        />
+      </div>
 
-            <select
-              id="clientId"
-              name="clientId"
-              defaultValue={selectedClientId ?? ""}
-              disabled={clients.length === 0}
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-4 py-3 text-sm text-white"
-            >
-              {clients.length === 0 && (
-                <option value="">No clients available</option>
-              )}
-
-              {clients.map((client) => {
-                const id = client.client_id ?? client.id;
-
-                return (
-                  <option key={id} value={id}>
-                    {client.client_name ||
-                      client.client_email ||
-                      `Client ${id}`}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          <button
-            type="submit"
-            disabled={clients.length === 0}
-            className="button button-primary"
-          >
-            View Progress
-          </button>
-        </form>
-
-        {selectedClient && (
-          <p className="mt-3 text-xs text-gray-400">
-            Showing progress for{" "}
-            <span className="font-semibold text-[#12e6df]">
-              {selectedClient.client_name ||
-                selectedClient.client_email}
-            </span>
-            {" "}· Last 30 days
-          </p>
-        )}
-      </section>
+      {selectedClient && (
+        <div className="flex items-center gap-2 text-xs text-zinc-400">
+          <span>Menampilkan data untuk</span>
+          <Badge variant="primary" dot>
+            {selectedClient.client_name || selectedClient.client_email}
+          </Badge>
+          <span>· 30 hari terakhir</span>
+        </div>
+      )}
 
       {clientsError && (
-        <section className="state-card mb-6">
-          <h2>Gagal memuat klien</h2>
-          <p>{clientsError}</p>
-        </section>
+        <Card accent="danger" className="p-6 text-center">
+          <h2 className="font-semibold text-red-300">Gagal memuat klien</h2>
+          <p className="mt-1 text-sm text-zinc-400">{clientsError}</p>
+        </Card>
       )}
 
       {!clientsError && clients.length === 0 && (
-        <section className="panel">
-          <div className="state-card">
-            <h2>Belum Ada Klien</h2>
-            <p>
-              Tambahkan klien terlebih dahulu untuk melihat
-              data perkembangan.
-            </p>
-          </div>
-        </section>
+        <EmptyState
+          icon={Users}
+          title="Belum Ada Klien"
+          description="Tambahkan klien terlebih dahulu untuk memantau grafik berat badan dan langkah harian."
+        />
       )}
 
-      {/* Statistics */}
       {selectedClient && (
         <>
           {statsError ? (
-            <section className="state-card mb-6">
-              <h2>Gagal memuat progress</h2>
-              <p>{statsError}</p>
-            </section>
+            <Card accent="danger" className="p-6 text-center">
+              <h2 className="font-semibold text-red-300">Gagal memuat progres</h2>
+              <p className="mt-1 text-sm text-zinc-400">{statsError}</p>
+            </Card>
           ) : (
             <>
-              <div className="metric-grid mb-6">
-                <MetricCard
-                  label="Latest Weight"
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard
+                  label="Berat Terakhir"
                   value={
                     latestWeight !== undefined
                       ? `${formatNumber(latestWeight, 1)} kg`
                       : "-"
                   }
-                  note="Latest recorded measurement"
-                  Icon={Weight}
+                  subtext="Pengukuran terbaru"
+                  icon={Weight}
+                  tone="primary"
+                  accent="primary"
                 />
-
-                <MetricCard
-                  label="Total Steps"
+                <StatCard
+                  label="Total Langkah"
                   value={formatNumber(totalSteps)}
-                  note="Recorded in the last 30 days"
-                  Icon={Footprints}
+                  subtext="Akumulasi 30 hari terakhir"
+                  icon={Footprints}
+                  tone="info"
                 />
-
-                <MetricCard
-                  label="Average Steps"
+                <StatCard
+                  label="Rata-rata Langkah"
                   value={formatNumber(averageSteps)}
-                  note="Average per recorded day"
-                  Icon={TrendingUp}
+                  subtext="Per hari tercatat"
+                  icon={TrendingUp}
+                  tone="success"
                 />
-
-                <MetricCard
-                  label="Days Tracked"
+                <StatCard
+                  label="Hari Tercatat"
                   value={formatNumber(daysTracked)}
-                  note="Recorded activity days"
-                  Icon={CalendarDays}
+                  subtext="Total hari aktif dicatat"
+                  icon={CalendarDays}
+                  tone="warning"
                 />
               </div>
 
-              {/* Weight Chart */}
-              <div className="mb-6">
-                <HistoryChart
-                  title="Weight Progress"
-                  description="Recorded body weight over the last 30 days."
+              {/* Interactive Recharts Area Charts */}
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                <ProgressAreaChart
+                  title="Tren Berat Badan"
+                  description="Catatan berat badan dalam 30 hari terakhir."
                   data={weightHistory}
                   color="#12E6DF"
                   unit="kg"
                   decimals={1}
+                  gradientId="weightGradient"
                 />
-              </div>
-
-              {/* Steps Chart */}
-              <div className="mb-6">
-                <HistoryChart
-                  title="Daily Steps"
-                  description="Recorded daily step count over the last 30 days."
+                <ProgressAreaChart
+                  title="Langkah Harian"
+                  description="Jumlah langkah harian yang tercatat dari pedometer."
                   data={stepHistory}
-                  color="#60A5FA"
-                  unit="steps"
+                  color="#568FEB"
+                  unit="langkah"
+                  decimals={0}
+                  gradientId="stepsGradient"
                 />
               </div>
 
-              {/* Raw History Table */}
-              <section className="panel rounded-xl p-4 md:p-6">
-                <h2 className="text-lg font-bold">
-                  Daily Activity History
-                </h2>
-
-                <p className="mt-1 text-sm text-gray-400">
-                  Recorded weight and step count.
-                </p>
-
-                {stepHistory.length === 0 &&
-                weightHistory.length === 0 ? (
-                  <div className="state-card mt-5">
-                    <h3>Belum Ada Data Progress</h3>
-                    <p>
-                      Data akan muncul setelah pengukuran
-                      dan aktivitas harian dicatat.
-                    </p>
+              {/* Daily History Table */}
+              <Card>
+                <CardHeader>
+                  <div>
+                    <CardTitle>Riwayat Aktivitas Harian</CardTitle>
+                    <CardDescription>
+                      Catatan detail berat badan dan langkah harian klien.
+                    </CardDescription>
                   </div>
-                ) : (
-                  <div className="table-wrapper mt-5">
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>Weight (kg)</th>
-                          <th>Steps</th>
-                        </tr>
-                      </thead>
+                  <Badge variant="neutral">{combinedDates.length} catatan</Badge>
+                </CardHeader>
 
-                      <tbody>
-                        {[
-                          ...new Set([
-                            ...weightHistory.map((item) =>
-                              String(item.date).slice(0, 10)
-                            ),
-                            ...stepHistory.map((item) =>
-                              String(item.date).slice(0, 10)
-                            ),
-                          ]),
-                        ]
-                          .sort((a, b) => b.localeCompare(a))
-                          .map((date) => {
+                <CardContent>
+                  {combinedDates.length === 0 ? (
+                    <EmptyState
+                      title="Belum Ada Catatan Harian"
+                      description="Data akan muncul setelah klien mencatat berat badan atau langkah di aplikasi mobile."
+                    />
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full border-collapse text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                            <th className="py-3 pr-4">Tanggal</th>
+                            <th className="px-4 py-3">Berat Badan (kg)</th>
+                            <th className="py-3 pl-4 text-right">Langkah</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/[0.06]">
+                          {combinedDates.map((date) => {
                             const weight = weightHistory.find(
-                              (item) =>
-                                String(item.date).slice(0, 10) === date
+                              (item) => String(item.date).slice(0, 10) === date
                             );
-
                             const steps = stepHistory.find(
-                              (item) =>
-                                String(item.date).slice(0, 10) === date
+                              (item) => String(item.date).slice(0, 10) === date
                             );
 
                             return (
-                              <tr key={date}>
-                                <td>{formatDate(date)}</td>
-                                <td>
-                                  {weight
-                                    ? formatNumber(weight.value, 1)
-                                    : "-"}
+                              <tr
+                                key={date}
+                                className="transition-colors hover:bg-white/[0.02]"
+                              >
+                                <td className="py-3 pr-4 font-medium text-white">
+                                  {formatDate(date)}
                                 </td>
-                                <td>
-                                  {steps
-                                    ? formatNumber(steps.value)
-                                    : "-"}
+                                <td className="px-4 py-3 font-mono text-xs text-[#12E6DF] tabular-nums">
+                                  {weight ? `${formatNumber(weight.value, 1)} kg` : "-"}
+                                </td>
+                                <td className="py-3 pl-4 text-right font-mono text-xs text-zinc-300 tabular-nums">
+                                  {steps ? formatNumber(steps.value) : "-"}
                                 </td>
                               </tr>
                             );
                           })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </section>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </>
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

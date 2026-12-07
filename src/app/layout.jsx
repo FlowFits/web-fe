@@ -1,4 +1,5 @@
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -14,17 +15,32 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "FlowFits",
+  title: "FlowFits — Trainer Studio",
   description: "Better Plan, Healthier You",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${jakarta.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col bg-[#101213] text-white selection:bg-[#12E6DF]/25 selection:text-[#12E6DF]">
+        {children}
+        <Toaster
+          theme="dark"
+          position="top-right"
+          richColors
+          toastOptions={{
+            style: {
+              background: "#181B1D",
+              border: "1px solid rgba(255,255,255,0.12)",
+              color: "#FFFFFF",
+              borderRadius: "14px",
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }

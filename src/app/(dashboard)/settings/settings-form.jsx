@@ -1,63 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Save, UserCircle } from "lucide-react";
-import { api, getUser, logout, updateStoredUser } from "../../../lib/api";
+import { LogOut, Save, ShieldCheck, UserCircle } from "lucide-react";
+import { toast } from "sonner";
+import { api, logout, updateStoredUser, useUser } from "../../../lib/api";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+} from "../../../components/ui";
 
-export default function SettingsForm() {
+export default function SettingsForm({ initialUser = null }) {
   const router = useRouter();
+  const storedUser = useUser();
+  const user = storedUser || initialUser;
 
-  const [user, setUser] = useState(null);
-  const [fullName, setFullName] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
+  const defaultName =
+    user?.fullName || user?.full_name || user?.name || "";
+  const defaultAvatar = user?.avatarUrl || user?.avatar_url || "";
 
-  const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState(defaultName);
+  const [avatarUrl, setAvatarUrl] = useState(defaultAvatar);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const currentUser = getUser();
-      if (currentUser) {
-        setUser(currentUser);
-        setFullName(
-          currentUser.fullName ||
-            currentUser.full_name ||
-            currentUser.name ||
-            ""
-        );
-        setAvatarUrl(
-          currentUser.avatarUrl || currentUser.avatar_url || ""
-        );
-      }
-      setLoading(false);
-    }, 0);
-    return () => clearTimeout(timer);
-  }, []);
 
   async function handleSave(event) {
     event.preventDefault();
-
-    setMessage("");
-    setError("");
-
     const userId = user?.id ?? user?.userId ?? user?.user_id;
 
     if (!userId) {
-      setError("ID akun tidak ditemukan. Silakan login kembali.");
+      toast.error("ID akun tidak ditemukan. Silakan login kembali.");
       return;
     }
 
     if (!fullName.trim()) {
-      setError("Nama lengkap wajib diisi.");
+      toast.error("Nama lengkap wajib diisi.");
       return;
     }
 
     setSaving(true);
-
     try {
       const response = await api(`/users/${encodeURIComponent(userId)}`, {
         method: "PUT",
@@ -71,206 +59,143 @@ export default function SettingsForm() {
         ...user,
         ...(response?.data?.user || {}),
         fullName: fullName.trim(),
+        full_name: fullName.trim(),
         avatarUrl: avatarUrl.trim() || null,
+        avatar_url: avatarUrl.trim() || null,
       };
 
       updateStoredUser(updatedUser);
-
-      setUser(updatedUser);
-      setMessage("Profil berhasil diperbarui.");
+      toast.success("Profil berhasil diperbarui.");
     } catch (err) {
-      setError(err.message || "Gagal memperbarui profil.");
+      toast.error(err.message || "Gagal memperbarui profil.");
     } finally {
       setSaving(false);
     }
   }
 
   async function handleLogout() {
-    setError("");
     setLoggingOut(true);
-
     try {
       await logout();
+      toast.success("Anda telah keluar dari akun.");
       router.replace("/login");
       router.refresh();
     } catch (err) {
-      setError(err.message || "Gagal melakukan logout.");
+      toast.error(err.message || "Gagal melakukan logout.");
       setLoggingOut(false);
     }
   }
 
-  if (loading) {
-    return (
-      <section className="panel">
-        <div className="state-card">
-          <p>Memuat informasi profil...</p>
-        </div>
-      </section>
-    );
-  }
-
   if (!user) {
     return (
-      <section className="panel">
-        <div className="state-card">
-          <h2>Session tidak ditemukan</h2>
-          <p>Silakan login kembali untuk mengakses pengaturan profil.</p>
-
-          <button
-            type="button"
-            onClick={() => router.replace("/login")}
-            className="button button-primary mt-4"
-          >
-            Go to Login
-          </button>
+      <Card className="p-8 text-center">
+        <h2 className="text-base font-bold text-white">Sesi tidak ditemukan</h2>
+        <p className="mt-1 text-sm text-zinc-400">
+          Silakan masuk kembali untuk mengakses pengaturan profil.
+        </p>
+        <div className="mt-5">
+          <Button onClick={() => router.replace("/login")}>Ke Halaman Masuk</Button>
         </div>
-      </section>
+      </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Profile Information */}
-      <section className="panel rounded-xl p-5 md:p-6">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-full bg-[#12e6df]/10 p-3">
-            <UserCircle size={24} className="text-[#12e6df]" />
-          </div>
-
-          <div>
-            <h2 className="text-lg font-bold">Informasi Profil</h2>
-            <p className="text-sm text-gray-400">
-              Perbarui informasi akun Anda.
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSave} className="space-y-5">
-          <div>
-            <label
-              htmlFor="fullName"
-              className="mb-2 block text-sm font-medium"
-            >
-              Nama Lengkap
-            </label>
-
-            <input
-              id="fullName"
-              type="text"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder="Masukkan nama lengkap"
-              required
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-4 py-3 text-sm text-white outline-none focus:border-[#12e6df]"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-2 block text-sm font-medium"
-            >
-              Alamat Email
-            </label>
-
-            <input
-              id="email"
-              type="email"
-              value={user.email || ""}
-              readOnly
-              className="w-full cursor-not-allowed rounded-lg border border-white/10 bg-[#292d2e] px-4 py-3 text-sm text-gray-400"
-            />
-
-            <p className="mt-1 text-xs text-gray-500">
-              Alamat email tidak dapat diubah dari halaman ini.
-            </p>
-          </div>
-
-          <div>
-            <label
-              htmlFor="avatarUrl"
-              className="mb-2 block text-sm font-medium"
-            >
-              URL Foto Profil (Avatar)
-            </label>
-
-            <input
-              id="avatarUrl"
-              type="url"
-              value={avatarUrl}
-              onChange={(event) => setAvatarUrl(event.target.value)}
-              placeholder="https://example.com/avatar.png"
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-4 py-3 text-sm text-white outline-none focus:border-[#12e6df]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium">
-              Peran Akun
-            </label>
-
-            <div className="w-full rounded-lg border border-white/10 bg-[#292d2e] px-4 py-3 text-sm text-gray-400">
-              {user.role || "-"}
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#12E6DF]/12 text-[#12E6DF]">
+              <UserCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Informasi Profil</CardTitle>
+              <CardDescription>
+                Perbarui nama tampilan dan tautan foto profil Anda.
+              </CardDescription>
             </div>
           </div>
+          <Badge variant="primary">{user.role || "TRAINER"}</Badge>
+        </CardHeader>
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400"
-            >
-              {error}
-            </p>
-          )}
+        <CardContent>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div>
+              <Label htmlFor="fullName">Nama Lengkap</Label>
+              <Input
+                id="fullName"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Nama lengkap Anda"
+                required
+              />
+            </div>
 
-          {message && (
-            <p
-              role="status"
-              className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-400"
-            >
-              {message}
-            </p>
-          )}
+            <div>
+              <Label htmlFor="email">Email Akun</Label>
+              <Input
+                id="email"
+                type="email"
+                value={user.email || ""}
+                disabled
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="button button-primary inline-flex items-center gap-2 disabled:opacity-50"
-          >
-            <Save size={17} />
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-        </form>
-      </section>
+            <div>
+              <Label htmlFor="avatarUrl">URL Foto Profil (Opsional)</Label>
+              <Input
+                id="avatarUrl"
+                type="url"
+                value={avatarUrl}
+                onChange={(e) => setAvatarUrl(e.target.value)}
+                placeholder="https://..."
+              />
+            </div>
 
-      {/* Account Session */}
-      <section className="panel rounded-xl p-5 md:p-6">
-        <div className="mb-4">
-          <h2 className="text-lg font-bold">Account Security</h2>
-          <p className="mt-1 text-sm text-gray-400">
-            Manage your current application session.
-          </p>
-        </div>
+            <div className="pt-2">
+              <Button type="submit" loading={saving}>
+                <Save className="h-4 w-4" aria-hidden="true" />
+                <span>Simpan Perubahan</span>
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 className="font-semibold">Log Out</h3>
-            <p className="mt-1 text-sm text-gray-400">
-              Sign out from your FlowFits account on this device.
+      <Card accent="danger" className="h-fit">
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-500/12 text-red-300">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Keamanan &amp; Sesi</CardTitle>
+              <CardDescription>Akhiri sesi aktif pada perangkat ini.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-3.5 text-xs text-zinc-400">
+            <p className="font-semibold text-zinc-200">Peran Akun</p>
+            <p className="mt-1">
+              {user.role === "ADMIN" ? "Administrator Studio" : "Personal Trainer"}
             </p>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="danger"
+            className="w-full"
+            loading={loggingOut}
             onClick={handleLogout}
-            disabled={loggingOut}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
           >
-            <LogOut size={17} />
-            {loggingOut ? "Logging out..." : "Log Out"}
-          </button>
-        </div>
-      </section>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span>Keluar dari Akun</span>
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }

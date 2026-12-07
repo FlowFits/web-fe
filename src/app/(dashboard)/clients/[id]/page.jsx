@@ -1,143 +1,92 @@
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
+import {
+  Activity,
+  ArrowLeft,
+  CalendarDays,
+  Footprints,
+  HeartPulse,
+  Sparkles,
+  Target,
+  UserRound,
+  Weight,
+} from "lucide-react";
 
 import { serverGet } from "../../../../lib/server-api";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  StatCard,
+} from "../../../../components/ui";
+import { EmptyState } from "../../../../components/empty-state";
+import { ProgressAreaChart } from "../../client-progress/progress-charts";
 
 function formatDate(value) {
   if (!value) return "-";
-  return String(value).slice(0, 10);
+  const raw = String(value).slice(0, 10);
+  const date = new Date(`${raw}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return raw;
+  return date.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
-function formatLabel(value) {
-  return String(value)
-    .replace(/([A-Z])/g, " $1")
-    .replace(/_/g, " ")
-    .replace(/^./, (char) => char.toUpperCase());
+function formatNum(value, decimals = 0) {
+  if (value === null || value === undefined || value === "") return "-";
+  const num = Number(value);
+  if (!Number.isFinite(num)) return String(value);
+  return num.toLocaleString("id-ID", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 }
 
-function displayValue(value) {
-  if (value === null || value === undefined || value === "") {
-    return "-";
+function formatList(val) {
+  if (!val) return "Tidak ada";
+  if (Array.isArray(val)) return val.length ? val.join(", ") : "Tidak ada";
+  if (typeof val === "string") {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) return parsed.length ? parsed.join(", ") : "Tidak ada";
+    } catch {
+      return val;
+    }
   }
-
-  if (Array.isArray(value)) {
-    return value.length ? value.join(", ") : "None";
-  }
-
-  if (typeof value === "object") {
-    return JSON.stringify(value);
-  }
-
-  return String(value);
+  return String(val);
 }
 
-function InfoCard({ title, children }) {
-  return (
-    <section
-      className="panel"
-      style={{
-        padding: 20,
-        borderRadius: 12,
-      }}
-    >
-      <h2
-        style={{
-          fontSize: 16,
-          fontWeight: 700,
-          marginBottom: 18,
-        }}
-      >
-        {title}
-      </h2>
-
-      {children}
-    </section>
-  );
-}
-
-function DataGrid({ data, exclude = [] }) {
-  if (!data || typeof data !== "object") {
-    return (
-      <p style={{ color: "#9CA3AF", fontSize: 13 }}>
-        Data belum tersedia.
-      </p>
-    );
-  }
-
-  const entries = Object.entries(data).filter(
-    ([key]) => !exclude.includes(key)
-  );
-
-  if (!entries.length) {
-    return (
-      <p style={{ color: "#9CA3AF", fontSize: 13 }}>
-        Data belum tersedia.
-      </p>
-    );
-  }
-
-  return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-        gap: 12,
-      }}
-    >
-      {entries.map(([key, value]) => (
-        <div
-          key={key}
-          style={{
-            background: "#17191A",
-            borderRadius: 8,
-            padding: 14,
-            minWidth: 0,
-          }}
-        >
-          <p
-            style={{
-              color: "#9CA3AF",
-              fontSize: 11,
-              marginBottom: 7,
-            }}
-          >
-            {formatLabel(key)}
-          </p>
-
-          <p
-            style={{
-              color: "#FFFFFF",
-              fontSize: 13,
-              fontWeight: 600,
-              overflowWrap: "anywhere",
-            }}
-          >
-            {displayValue(value)}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
+function normalizeHistory(history, valueKeys) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .map((item) => {
+      const key = valueKeys.find((k) => item[k] !== undefined && item[k] !== null);
+      return {
+        date: item.log_date ?? item.logDate,
+        value: Number(key ? item[key] : NaN),
+      };
+    })
+    .filter((item) => item.date && Number.isFinite(item.value));
 }
 
 async function loadSection(path) {
   try {
     const response = await serverGet(path);
-
-    return {
-      data: response?.data ?? null,
-      error: null,
-    };
+    return { data: response?.data ?? null, error: null };
   } catch (error) {
     if (error.status === 401) {
       redirect("/login");
     }
-
     return {
       data: null,
       error:
         error.status === 403
-          ? "Kamu tidak memiliki akses ke informasi ini."
+          ? "Anda tidak memiliki akses ke informasi ini."
           : error.message || "Gagal mengambil data.",
     };
   }
@@ -145,22 +94,14 @@ async function loadSection(path) {
 
 export default async function ClientDetailPage({ params }) {
   const { id } = await params;
-
-  if (!id) {
-    notFound();
-  }
+  if (!id) notFound();
 
   const encodedId = encodeURIComponent(id);
 
-  const [
-    userResult,
-    healthResult,
-    statsResult,
-    plansResult,
-  ] = await Promise.all([
+  const [userResult, healthResult, statsResult, plansResult] = await Promise.all([
     loadSection(`/users/${encodedId}`),
     loadSection(`/health-profile?userId=${encodedId}`),
-    loadSection(`/clients/${encodedId}/stats`),
+    loadSection(`/clients/${encodedId}/stats?days=30`),
     loadSection(`/weekly-plans?clientId=${encodedId}`),
   ]);
 
@@ -172,231 +113,236 @@ export default async function ClientDetailPage({ params }) {
   }
 
   const client = userResult.data?.user ?? null;
-  const healthProfile = healthResult.data?.healthProfile ?? null;
+  const hp = healthResult.data?.healthProfile ?? null;
   const stats = statsResult.data?.stats ?? null;
   const weeklyPlans = plansResult.data?.weeklyPlans ?? [];
 
+  const fullName = client?.fullName || client?.full_name || "Detail Klien";
+  const weightHistory = normalizeHistory(stats?.weightHistory, [
+    "logged_weight",
+    "loggedWeight",
+  ]);
+  const stepHistory = normalizeHistory(stats?.stepHistory, [
+    "step_count",
+    "stepCount",
+  ]);
+
+  const heightCm = hp?.height_cm ?? hp?.heightCm;
+  const weightKg = hp?.weight_kg ?? hp?.weightKg;
+  const targetWeightKg = hp?.target_weight_kg ?? hp?.targetWeightKg;
+  const bmi =
+    heightCm && weightKg
+      ? (Number(weightKg) / Math.pow(Number(heightCm) / 100, 2)).toFixed(1)
+      : null;
+
   return (
-    <>
-      {/* Page Header */}
-      <section className="page-heading">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">CLIENT MANAGEMENT</p>
-
-          <h1>
-            {client?.fullName ||
-              client?.full_name ||
-              "Client Detail"}
+          <Link
+            href="/clients"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 transition hover:text-[#12E6DF]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kembali ke Daftar Klien</span>
+          </Link>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            {fullName}
           </h1>
-
-          <p>
-            Informasi profil dan perkembangan klien.
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
+            <span>{client?.email || "-"}</span>
+            <span>·</span>
+            <Badge variant="primary">{client?.role || "CLIENT"}</Badge>
+            <span>·</span>
+            <span>Bergabung {formatDate(client?.created_at ?? client?.createdAt)}</span>
+          </div>
         </div>
 
-        <Link
-          href="/clients"
-          className="button button-secondary"
-          style={{
-            textDecoration: "none",
-          }}
-        >
-          ← Back to Clients
-        </Link>
-      </section>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href={`/client-progress?clientId=${encodedId}`}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#181B1D] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#12E6DF]/40 hover:text-[#12E6DF]"
+          >
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Lihat Progres Lengkap</span>
+          </Link>
+          <Link
+            href="/ai-plan-reviewer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#12E6DF] px-4 py-2.5 text-xs font-semibold text-[#0A1011] transition hover:bg-[#52EFEA]"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kelola Plan AI</span>
+          </Link>
+        </div>
+      </div>
 
-      {/* Client Information */}
-      <div
-        style={{
-          display: "grid",
-          gap: 20,
-          marginBottom: 20,
-        }}
-      >
-        <InfoCard title="Client Information">
-          {userResult.error ? (
-            <p style={{ color: "#F87171", fontSize: 13 }}>
-              {userResult.error}
-            </p>
-          ) : (
-            <DataGrid
-              data={client}
-              exclude={[
-                "password",
-                "passwordHash",
-                "password_hash",
-              ]}
-            />
-          )}
-        </InfoCard>
+      {/* 30-Day Stats KPI */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Hari Tercatat (30h)"
+          value={formatNum(stats?.daysTracked ?? 0)}
+          subtext="Total log harian masuk"
+          icon={CalendarDays}
+          tone="primary"
+          accent="primary"
+        />
+        <StatCard
+          label="Rata-rata Langkah"
+          value={formatNum(stats?.avgSteps ?? 0)}
+          subtext="Langkah per hari tercatat"
+          icon={Footprints}
+          tone="info"
+        />
+        <StatCard
+          label="Berat Saat Ini"
+          value={weightKg ? `${formatNum(weightKg, 1)} kg` : "-"}
+          subtext={targetWeightKg ? `Target ${formatNum(targetWeightKg, 1)} kg` : "Belum ada target"}
+          icon={Weight}
+          tone="success"
+        />
+        <StatCard
+          label="Indeks BMI"
+          value={bmi ?? "-"}
+          subtext={heightCm ? `Tinggi ${formatNum(heightCm)} cm` : "Data tinggi belum diisi"}
+          icon={HeartPulse}
+          tone="warning"
+        />
+      </div>
 
-        {/* Health Profile */}
-        <InfoCard title="Health Profile">
+      {/* Health Profile Structured Card */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#12E6DF]/12 text-[#12E6DF]">
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Profil Kesehatan &amp; Target</CardTitle>
+              <CardDescription>
+                Data personalisasi yang digunakan untuk menyusun program latihan dan nutrisi.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
           {healthResult.error ? (
-            <p style={{ color: "#F87171", fontSize: 13 }}>
-              {healthResult.error}
-            </p>
-          ) : healthProfile ? (
-            <DataGrid data={healthProfile} exclude={["id", "userId", "user_id"]} />
+            <p className="text-sm text-red-300">{healthResult.error}</p>
+          ) : !hp ? (
+            <EmptyState
+              icon={Target}
+              title="Profil Kesehatan Belum Dilengkapi"
+              description="Klien belum mengisi data personalisasi kesehatan di aplikasi mobile."
+            />
           ) : (
-            <p style={{ color: "#9CA3AF", fontSize: 13 }}>
-              Health profile belum tersedia untuk klien ini.
-            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                { label: "Tujuan Utama", value: hp.fitness_goal ?? hp.fitnessGoal ?? "-" },
+                { label: "Tingkat Aktivitas", value: hp.activity_level ?? hp.activityLevel ?? "-" },
+                { label: "Jenis Kelamin", value: hp.gender ?? "-" },
+                { label: "Usia", value: hp.age ? `${hp.age} tahun` : "-" },
+                { label: "Tinggi Badan", value: heightCm ? `${formatNum(heightCm)} cm` : "-" },
+                { label: "Berat Awal", value: weightKg ? `${formatNum(weightKg, 1)} kg` : "-" },
+                { label: "Target Kalori", value: hp.daily_calorie_target ?? hp.dailyCalorieTarget ? `${formatNum(hp.daily_calorie_target ?? hp.dailyCalorieTarget)} kcal` : "-" },
+                { label: "Riwayat Cedera", value: formatList(hp.injuries) },
+                { label: "Alergi Makanan", value: formatList(hp.allergies) },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-white/[0.07] bg-[#131617] p-3.5"
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    {item.label}
+                  </p>
+                  <p className="mt-1.5 text-sm font-semibold text-white">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
           )}
-        </InfoCard>
+        </CardContent>
+      </Card>
 
-        {/* Client Statistics */}
-        <InfoCard title="Client Statistics">
-          {statsResult.error ? (
-            <p style={{ color: "#F87171", fontSize: 13 }}>
-              {statsResult.error}
-            </p>
-          ) : stats ? (
-            <DataGrid data={stats} exclude={["clientId", "client_id"]} />
-          ) : (
-            <p style={{ color: "#9CA3AF", fontSize: 13 }}>
-              Statistik perkembangan belum tersedia.
-            </p>
-          )}
-        </InfoCard>
+      {/* Progress Charts */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <ProgressAreaChart
+          title="Tren Berat Badan"
+          description="Perubahan berat badan 30 hari terakhir."
+          data={weightHistory}
+          color="#12E6DF"
+          unit="kg"
+          decimals={1}
+          gradientId="clientWeightGrad"
+        />
+        <ProgressAreaChart
+          title="Aktivitas Langkah"
+          description="Langkah harian klien 30 hari terakhir."
+          data={stepHistory}
+          color="#568FEB"
+          unit="langkah"
+          decimals={0}
+          gradientId="clientStepGrad"
+        />
+      </div>
 
-        {/* Weekly Plans */}
-        <InfoCard title="Weekly Plans">
+      {/* Weekly Plans */}
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Riwayat Program Mingguan</CardTitle>
+            <CardDescription>
+              Daftar program mingguan yang dibuat untuk klien ini.
+            </CardDescription>
+          </div>
+          <Badge variant="neutral">{weeklyPlans.length} program</Badge>
+        </CardHeader>
+        <CardContent>
           {plansResult.error ? (
-            <p style={{ color: "#F87171", fontSize: 13 }}>
-              {plansResult.error}
-            </p>
+            <p className="text-sm text-red-300">{plansResult.error}</p>
           ) : weeklyPlans.length === 0 ? (
-            <p style={{ color: "#9CA3AF", fontSize: 13 }}>
-              Belum ada weekly plan untuk klien ini.
-            </p>
+            <EmptyState
+              icon={Sparkles}
+              title="Belum Ada Program Mingguan"
+              description="Buat program AI mingguan melalui menu Review Plan AI."
+            />
           ) : (
-            <div style={{ display: "grid", gap: 12 }}>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {weeklyPlans.map((plan) => {
-                const status = (
-                  plan.status || "UNKNOWN"
-                ).toUpperCase();
-
-                const isApproved =
-                  status === "APPROVED";
-
-                const isOverridden =
-                  status === "OVERRIDDEN";
-
+                const status = String(plan.status || "DRAFT").toUpperCase();
+                const badgeVariant =
+                  status === "APPROVED" || status === "ACTIVE"
+                    ? "success"
+                    : status === "DRAFT"
+                    ? "warning"
+                    : "neutral";
                 return (
                   <div
                     key={plan.id}
-                    style={{
-                      padding: 16,
-                      background: "#17191A",
-                      borderRadius: 9,
-                      border: "1px solid #303334",
-                    }}
+                    className="flex items-start justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#131617] p-4"
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: 10,
-                      }}
-                    >
-                      <h3
-                        style={{
-                          fontSize: 14,
-                          fontWeight: 700,
-                        }}
-                      >
-                        Week {plan.weekNumber ?? plan.week_number ?? "-"}
-                      </h3>
-
-                      <span
-                        style={{
-                          padding: "5px 10px",
-                          borderRadius: 20,
-                          fontSize: 10,
-                          fontWeight: 700,
-                          color: isApproved
-                            ? "#34D399"
-                            : isOverridden
-                              ? "#12E6DF"
-                              : "#FBBF24",
-                          background: isApproved
-                            ? "rgba(52,211,153,0.12)"
-                            : isOverridden
-                              ? "rgba(18,230,223,0.12)"
-                              : "rgba(251,191,36,0.12)",
-                        }}
-                      >
-                        {status}
-                      </span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: 24,
-                        marginTop: 14,
-                      }}
-                    >
-                      <div>
-                        <p
-                          style={{
-                            color: "#9CA3AF",
-                            fontSize: 11,
-                          }}
-                        >
-                          Start Date
-                        </p>
-
-                        <p style={{ fontSize: 12 }}>
-                          {formatDate(
-                            plan.startDate ?? plan.start_date
-                          )}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p
-                          style={{
-                            color: "#9CA3AF",
-                            fontSize: 11,
-                          }}
-                        >
-                          End Date
-                        </p>
-
-                        <p style={{ fontSize: 12 }}>
-                          {formatDate(
-                            plan.endDate ?? plan.end_date
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    {(
-                      plan.evalMessage ??
-                      plan.eval_message
-                    ) && (
-                      <p
-                        style={{
-                          marginTop: 14,
-                          fontSize: 12,
-                          color: "#D1D5DB",
-                        }}
-                      >
-                        {plan.evalMessage ?? plan.eval_message}
+                    <div className="min-w-0">
+                      <p className="font-semibold text-white">
+                        Minggu {plan.week_number ?? plan.weekNumber ?? "-"}
                       </p>
-                    )}
+                      <p className="mt-1 font-mono text-xs text-zinc-400">
+                        {formatDate(plan.start_date ?? plan.startDate)} →{" "}
+                        {formatDate(plan.end_date ?? plan.endDate)}
+                      </p>
+                      {(plan.eval_message ?? plan.evalMessage) && (
+                        <p className="mt-2 line-clamp-2 text-xs text-zinc-400">
+                          {plan.eval_message ?? plan.evalMessage}
+                        </p>
+                      )}
+                    </div>
+                    <Badge variant={badgeVariant}>{status}</Badge>
                   </div>
                 );
               })}
             </div>
           )}
-        </InfoCard>
-      </div>
-    </>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

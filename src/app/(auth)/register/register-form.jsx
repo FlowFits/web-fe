@@ -3,26 +3,35 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   Eye,
   EyeOff,
+  KeyRound,
   LockKeyhole,
   Mail,
   UserRound,
-  AlertCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { register } from "../../../lib/api";
+import { Button, Label } from "../../../components/ui";
+import { Dialog } from "../../../components/dialog";
 
 function getPasswordStrength(pw) {
-  if (!pw) return { label: "Belum diisi", level: 0 };
+  if (!pw) return { label: "Belum diisi", level: 0, color: "bg-white/10" };
   let score = 0;
   if (pw.length >= 8) score++;
   if (/[A-Z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
   const labels = ["Lemah", "Cukup", "Kuat", "Sangat Kuat"];
-  return { label: labels[score - 1] ?? "Lemah", level: score };
+  const colors = ["bg-red-400", "bg-amber-400", "bg-[#12E6DF]", "bg-emerald-400"];
+  return {
+    label: labels[score - 1] ?? "Lemah",
+    level: score,
+    color: colors[score - 1] ?? "bg-red-400",
+  };
 }
 
 export default function RegisterForm() {
@@ -75,6 +84,7 @@ export default function RegisterForm() {
         role: "TRAINER",
         trainerCode: trainerCode.trim() || undefined,
       });
+      toast.success("Akun trainer berhasil dibuat! Selamat datang di FlowFits.");
       router.push("/dashboard");
     } catch (err) {
       setError(err.message || "Gagal membuat akun. Coba lagi.");
@@ -83,38 +93,41 @@ export default function RegisterForm() {
     }
   }
 
+  const inputClass =
+    "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
+
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
       {error && (
-        <div className="auth-error" role="alert">
-          <AlertCircle className="icon" />
+        <div
+          className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-200"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reg-name">Nama Lengkap</label>
-        </div>
-        <div className="auth-input-wrap">
-          <UserRound className="auth-input-icon" />
+      <div>
+        <Label htmlFor="reg-name">Nama Lengkap</Label>
+        <div className="relative">
+          <UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reg-name"
             type="text"
             name="name"
-            placeholder="Nama Anda"
+            placeholder="Nama lengkap Anda"
             autoComplete="name"
             required
+            className={inputClass}
           />
         </div>
       </div>
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reg-email">Email</label>
-        </div>
-        <div className="auth-input-wrap">
-          <Mail className="auth-input-icon" />
+      <div>
+        <Label htmlFor="reg-email">Email</Label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reg-email"
             type="email"
@@ -122,16 +135,15 @@ export default function RegisterForm() {
             placeholder="nama@email.com"
             autoComplete="email"
             required
+            className={inputClass}
           />
         </div>
       </div>
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reg-password">Kata Sandi</label>
-        </div>
-        <div className="auth-input-wrap">
-          <LockKeyhole className="auth-input-icon" />
+      <div>
+        <Label htmlFor="reg-password">Kata Sandi</Label>
+        <div className="relative">
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reg-password"
             type={showPassword ? "text" : "password"}
@@ -142,35 +154,47 @@ export default function RegisterForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className={`${inputClass} pr-11`}
           />
           <button
             type="button"
-            className="auth-toggle-pw"
             onClick={() => setShowPassword((v) => !v)}
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={
+              showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+            }
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition hover:text-white cursor-pointer"
           >
-            {showPassword ? <EyeOff className="icon" /> : <Eye className="icon" />}
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
           </button>
         </div>
-        <div className="pw-strength">
-          <div className="pw-strength-bars">
+
+        <div className="mt-2 flex items-center gap-2.5">
+          <div className="flex flex-1 gap-1.5">
             {[1, 2, 3, 4].map((n) => (
               <span
                 key={n}
-                className={`pw-bar ${strength.level >= n ? `pw-bar--${strength.level}` : ""}`}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  strength.level >= n ? strength.color : "bg-white/10"
+                }`}
               />
             ))}
           </div>
-          <span className="pw-strength-label">{strength.label}</span>
+          <span className="text-[11px] font-medium text-zinc-400">
+            {strength.label}
+          </span>
         </div>
       </div>
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="register-trainer-code">Kode Akses Trainer</label>
-        </div>
-        <div className="auth-input-wrap">
-          <LockKeyhole className="auth-input-icon" />
+      <div>
+        <Label htmlFor="register-trainer-code">
+          Kode Akses Trainer (Jika Diminta Studio)
+        </Label>
+        <div className="relative">
+          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="register-trainer-code"
             name="trainerCode"
@@ -179,19 +203,27 @@ export default function RegisterForm() {
             value={trainerCode}
             onChange={(e) => setTrainerCode(e.target.value)}
             autoComplete="off"
+            className={inputClass}
           />
         </div>
       </div>
 
-      <label className="auth-checkbox">
+      <label className="flex cursor-pointer items-start gap-2.5 select-none pt-1 text-xs leading-relaxed text-zinc-300">
         <input
           type="checkbox"
           checked={agreedToTerms}
           onChange={(e) => setAgreedToTerms(e.target.checked)}
           required
+          className="sr-only"
         />
-        <span className="auth-checkbox-box">
-          {agreedToTerms && <Check className="auth-check-icon" />}
+        <span
+          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+            agreedToTerms
+              ? "border-[#12E6DF] bg-[#12E6DF] text-[#0A1011]"
+              : "border-white/20 bg-[#121516]"
+          }`}
+        >
+          {agreedToTerms && <Check className="h-3 w-3 stroke-[3]" />}
         </span>
         <span>
           Saya menyetujui{" "}
@@ -201,7 +233,7 @@ export default function RegisterForm() {
               e.preventDefault();
               setLegalDialog("terms");
             }}
-            className="auth-link underline-offset-2 hover:underline"
+            className="font-semibold text-[#12E6DF] hover:underline cursor-pointer"
           >
             Ketentuan Layanan
           </button>{" "}
@@ -212,7 +244,7 @@ export default function RegisterForm() {
               e.preventDefault();
               setLegalDialog("privacy");
             }}
-            className="auth-link underline-offset-2 hover:underline"
+            className="font-semibold text-[#12E6DF] hover:underline cursor-pointer"
           >
             Kebijakan Privasi
           </button>{" "}
@@ -220,47 +252,31 @@ export default function RegisterForm() {
         </span>
       </label>
 
-      <button
-        type="submit"
-        className="button button-primary auth-submit"
-        disabled={loading}
-      >
-        {loading ? "Memproses..." : "Buat Akun & Mulai"}
-        {!loading && <ArrowRight className="icon" />}
-      </button>
+      <Button type="submit" size="lg" className="w-full mt-2" loading={loading}>
+        <span>{loading ? "Memproses..." : "Buat Akun & Mulai"}</span>
+        {!loading && <ArrowRight className="h-4 w-4" />}
+      </Button>
 
-      {legalDialog && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={legalDialog === "terms" ? "Ketentuan Layanan" : "Kebijakan Privasi"}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setLegalDialog(null)}
-        >
-          <div
-            className="w-full max-w-md rounded-2xl border border-white/10 bg-[#1c2021] p-6 text-left shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-lg font-bold text-white">
-              {legalDialog === "terms" ? "Ketentuan Layanan FlowFits" : "Kebijakan Privasi FlowFits"}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-gray-300">
-              {legalDialog === "terms"
-                ? "Dengan mendaftar sebagai Personal Trainer di FlowFits, Anda bertanggung jawab meninjau setiap rekomendasi program latihan dan nutrisi AI sebelum dipublikasikan kepada klien binaan Anda. Rekomendasi AI bersifat pendukung dan tidak menggantikan saran medis profesional."
-                : "FlowFits menyimpan data akun, profil kesehatan, dan log aktivitas hanya untuk menyusun program latihan, pemantauan progres, dan komunikasi antara trainer dan klien yang terhubung. Data klien hanya dapat diakses oleh klien terkait dan trainer yang terhubung."}
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                className="button button-primary button-compact"
-                onClick={() => setLegalDialog(null)}
-              >
-                Mengerti
-              </button>
-            </div>
-          </div>
+      <Dialog
+        open={Boolean(legalDialog)}
+        onClose={() => setLegalDialog(null)}
+        title={
+          legalDialog === "terms"
+            ? "Ketentuan Layanan FlowFits"
+            : "Kebijakan Privasi FlowFits"
+        }
+      >
+        <p className="text-sm leading-relaxed text-zinc-300">
+          {legalDialog === "terms"
+            ? "Dengan mendaftar sebagai Personal Trainer di FlowFits, Anda bertanggung jawab meninjau setiap rekomendasi program latihan dan nutrisi AI sebelum dipublikasikan kepada klien binaan Anda. Rekomendasi AI bersifat pendukung dan tidak menggantikan saran medis profesional."
+            : "FlowFits menyimpan data akun, profil kesehatan, dan log aktivitas hanya untuk menyusun program latihan, pemantauan progres, dan komunikasi antara trainer dan klien yang terhubung. Data klien hanya dapat diakses oleh klien terkait dan trainer yang terhubung."}
+        </p>
+        <div className="mt-5 flex justify-end">
+          <Button size="sm" onClick={() => setLegalDialog(null)}>
+            Mengerti
+          </Button>
         </div>
-      )}
+      </Dialog>
     </form>
   );
 }

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #17191A;
+  --background: #101213;
   --foreground: #ffffff;
 }
 
@@ -15,12 +15,12 @@
   --color-primary-dark: #0F7C80;
   --color-primary-hover: #67F2ED;
 
-  --color-surface-1: #17191A;
-  --color-surface-2: #1D2021;
-  --color-surface-3: #202324;
-  --color-surface-4: #242728;
-  --color-surface-5: #303334;
-  --color-surface-6: #454849;
+  --color-surface-1: #101213;
+  --color-surface-2: #141718;
+  --color-surface-3: #181B1D;
+  --color-surface-4: #1E2224;
+  --color-surface-5: #2B2E33;
+  --color-surface-6: #3F4349;
 }
 
 body {
@@ -47,14 +47,14 @@ body {
 /* ===== FLOWFITS DESIGN TOKENS (Nada) ===== */
 
 :root {
-  --ff-bg: #17191a;
-  --ff-surface: #202324;
-  --ff-surface-raised: #303334;
+  --ff-bg: #101213;
+  --ff-surface: #181b1d;
+  --ff-surface-raised: #222628;
   --ff-primary: #12e6df;
   --ff-primary-dark: #0f7c80;
   --ff-text: #ffffff;
   --ff-text-muted: #a1a1aa;
-  --ff-border: rgba(255, 255, 255, 0.1);
+  --ff-border: rgba(255, 255, 255, 0.08);
 
   /* Typography */
   --ff-font-xs: 0.75rem;

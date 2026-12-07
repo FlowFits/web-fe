@@ -5,6 +5,13 @@ const API_URL =
 
 const TOKEN_KEY = "flowfits_token";
 const USER_KEY = "flowfits_user";
+const SESSION_EVENT = "flowfits:session-changed";
+
+function notifySessionChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(SESSION_EVENT));
+  }
+}
 
 export function getToken() {
   if (typeof window === "undefined") return null;
@@ -69,6 +76,22 @@ export async function setSession(token, user, { remember = false } = {}) {
 
   cachedUserRaw = localStorage.getItem(USER_KEY);
   cachedUser = user;
+  notifySessionChange();
+}
+
+export function updateStoredUser(user) {
+  if (typeof window === "undefined") return;
+  if (!user) {
+    localStorage.removeItem(USER_KEY);
+    cachedUserRaw = null;
+    cachedUser = null;
+  } else {
+    const raw = JSON.stringify(user);
+    localStorage.setItem(USER_KEY, raw);
+    cachedUserRaw = raw;
+    cachedUser = user;
+  }
+  notifySessionChange();
 }
 
 // Hapus session dari server dan browser
@@ -85,6 +108,7 @@ export async function clearSession() {
 
     cachedUserRaw = null;
     cachedUser = null;
+    notifySessionChange();
   }
 }
 

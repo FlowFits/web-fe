@@ -1,8 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useActionState } from "react";
+import { useEffect, useState, useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import {
+  CheckCircle2,
+  Code2,
+  FileBarChart2,
+  Lock,
+  Send,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  Badge,
+  Button,
+  Input,
+  Label,
+  Select,
+  Textarea,
+} from "../../../components/ui";
 
 import {
   approvePlanAction,
@@ -13,37 +30,40 @@ import {
   publishPlanAction,
 } from "./actions";
 
-function SubmitButton({ children, variant = "primary", disabled = false }) {
+function SubmitButton({ children, variant = "primary", size = "md", disabled = false }) {
   const { pending } = useFormStatus();
 
   return (
-    <button
+    <Button
       type="submit"
-      disabled={pending || disabled}
-      className={`button ${
-        variant === "primary" ? "button-primary" : "button-secondary"
-      }`}
-      style={{
-        opacity: pending || disabled ? 0.6 : 1,
-        cursor: pending || disabled ? "not-allowed" : "pointer",
-      }}
+      variant={variant}
+      size={size}
+      loading={pending}
+      disabled={disabled}
     >
-      {pending ? "Memproses..." : children}
-    </button>
+      {children}
+    </Button>
   );
 }
 
 function ActionMessage({ state }) {
+  useEffect(() => {
+    if (!state?.message) return;
+    if (state.success) {
+      toast.success(state.message);
+    } else {
+      toast.error(state.message);
+    }
+  }, [state]);
+
   if (!state?.message) return null;
 
   return (
     <p
       role="status"
-      style={{
-        marginTop: 10,
-        fontSize: 13,
-        color: state.success ? "#34D399" : "#F87171",
-      }}
+      className={`mt-2.5 text-xs font-medium ${
+        state.success ? "text-emerald-300" : "text-red-400"
+      }`}
     >
       {state.message}
     </p>
@@ -73,6 +93,22 @@ function formatRemaining(target, now) {
   return `${minutes} menit`;
 }
 
+function formatDateText(date) {
+  return date.toLocaleString("id-ID", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatDateTime(value) {
+  const date = toDate(value);
+  if (!date) return "-";
+  return formatDateText(date);
+}
+
 export function ReviewCountdown({ publishAt, editLockedAt, publishedAt, locked }) {
   const [now, setNow] = useState(null);
 
@@ -91,9 +127,7 @@ export function ReviewCountdown({ publishAt, editLockedAt, publishedAt, locked }
 
   if (now == null) {
     return (
-      <p className="mt-2 text-xs text-gray-400">
-        Menghitung jadwal review...
-      </p>
+      <p className="mt-2 text-xs text-zinc-500">Menghitung jadwal review...</p>
     );
   }
 
@@ -101,133 +135,101 @@ export function ReviewCountdown({ publishAt, editLockedAt, publishedAt, locked }
   const lockRemaining = !locked ? formatRemaining(lockTarget, now) : null;
 
   return (
-    <div className="mt-2 space-y-1 text-xs text-gray-400">
+    <div className="mt-2.5 flex flex-wrap gap-2 text-xs">
       {!isPublished && publishTarget && (
-        <p>
-          <span className="font-semibold text-[#12e6df]">Publish otomatis:</span>{" "}
+        <span className="rounded-lg border border-[#12E6DF]/20 bg-[#12E6DF]/8 px-2.5 py-1 text-zinc-300">
+          <strong className="text-[#12E6DF]">Publish otomatis:</strong>{" "}
           {formatDateText(publishTarget)} ({publishRemaining})
-        </p>
+        </span>
       )}
 
       {isPublished && (
-        <p>
-          <span className="font-semibold text-emerald-300">Sudah terlihat klien</span>{" "}
-          sejak {formatDateTime(publishedAt)}
-        </p>
+        <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/8 px-2.5 py-1 text-zinc-300">
+          <strong className="text-emerald-300">Terlihat klien</strong> sejak{" "}
+          {formatDateTime(publishedAt)}
+        </span>
       )}
 
       {lockTarget && (
-        <p>
-          <span className="font-semibold text-amber-300">
+        <span className="rounded-lg border border-amber-500/20 bg-amber-500/8 px-2.5 py-1 text-zinc-300">
+          <strong className="text-amber-300">
             {locked ? "Edit dikunci:" : "Batas edit trainer:"}
-          </span>{" "}
+          </strong>{" "}
           {formatDateTime(editLockedAt)}
           {!locked && lockRemaining ? ` (${lockRemaining})` : ""}
-        </p>
+        </span>
       )}
     </div>
   );
-}
-
-function formatDateText(date) {
-  return date.toLocaleString("id-ID", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function formatDateTime(value) {
-  const date = toDate(value);
-  if (!date) return "-";
-  return formatDateText(date);
 }
 
 export function GeneratePlanForm({ clients }) {
   const [state, formAction] = useActionState(generatePlanAction, null);
 
   return (
-    <form action={formAction} className="space-y-3">
-      <div className="grid gap-3 md:grid-cols-3">
+    <form action={formAction} className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-3">
         <div>
-          <label className="text-xs font-semibold text-gray-400" htmlFor="ai-client">
-            Klien
-          </label>
-          <select
-            id="ai-client"
-            name="clientId"
-            required
-            className="mt-1 w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-2 text-sm text-white"
-          >
+          <Label htmlFor="ai-client">Klien</Label>
+          <Select id="ai-client" name="clientId" required>
             <option value="">Pilih klien...</option>
             {(clients || []).map((client) => (
               <option key={client.client_id} value={client.client_id}>
                 {client.client_name || client.client_email || client.client_id}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-gray-400" htmlFor="ai-week-start">
-            Mulai minggu (opsional)
-          </label>
-          <input
-            id="ai-week-start"
-            name="weekStart"
-            type="date"
-            className="mt-1 w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-2 text-sm text-white"
-          />
+          <Label htmlFor="ai-week-start">Mulai Minggu (Opsional)</Label>
+          <Input id="ai-week-start" name="weekStart" type="date" />
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-gray-400" htmlFor="ai-publish-mode">
-            Mode publish
-          </label>
-          <select
-            id="ai-publish-mode"
-            name="publishMode"
-            defaultValue="auto"
-            className="mt-1 w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-2 text-sm text-white"
-          >
-            <option value="auto">Otomatis (week 1 langsung, week 2+ Senin 06:00)</option>
+          <Label htmlFor="ai-publish-mode">Mode Publish</Label>
+          <Select id="ai-publish-mode" name="publishMode" defaultValue="auto">
+            <option value="auto">
+              Otomatis (Minggu 1 langsung, Minggu 2+ Senin 06:00)
+            </option>
             <option value="schedule">Jadwalkan Senin 06:00</option>
             <option value="now">Publish sekarang</option>
-          </select>
+          </Select>
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-semibold text-gray-400" htmlFor="ai-notes">
-          Catatan untuk AI (opsional)
-        </label>
-        <textarea
+        <Label htmlFor="ai-notes">Catatan Khusus untuk AI (Opsional)</Label>
+        <Textarea
           id="ai-notes"
           name="notes"
           rows={2}
-          placeholder="Mis. klien sedang recovery lutut, hindari lompatan."
-          className="mt-1 w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-2 text-sm text-white"
+          className="min-h-[72px]"
+          placeholder="Contoh: klien sedang recovery lutut, hindari gerakan lompatan."
         />
       </div>
 
-      <SubmitButton variant="primary">Generate Plan dengan AI</SubmitButton>
+      <SubmitButton variant="primary">
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <span>Generate Plan dengan AI</span>
+      </SubmitButton>
       <ActionMessage state={state} />
     </form>
   );
 }
 
-export function ApprovePlanForm({ planId, label = "Approve Plan" }) {
+export function ApprovePlanForm({ planId, label = "Setujui Plan" }) {
   const [state, formAction] = useActionState(approvePlanAction, null);
 
   return (
     <div>
       <form action={formAction}>
         <input type="hidden" name="planId" value={planId} />
-        <SubmitButton variant="primary">{label}</SubmitButton>
+        <SubmitButton variant="primary" size="sm">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{label}</span>
+        </SubmitButton>
       </form>
-
       <ActionMessage state={state} />
     </div>
   );
@@ -240,7 +242,10 @@ export function PublishPlanForm({ planId }) {
     <div>
       <form action={formAction}>
         <input type="hidden" name="planId" value={planId} />
-        <SubmitButton variant="primary">Publish Sekarang</SubmitButton>
+        <SubmitButton variant="primary" size="sm">
+          <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Publish Sekarang</span>
+        </SubmitButton>
       </form>
       <ActionMessage state={state} />
     </div>
@@ -254,7 +259,10 @@ export function LockPlanForm({ planId }) {
     <div>
       <form action={formAction}>
         <input type="hidden" name="planId" value={planId} />
-        <SubmitButton variant="secondary">Kunci Edit</SubmitButton>
+        <SubmitButton variant="secondary" size="sm">
+          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Kunci Edit</span>
+        </SubmitButton>
       </form>
       <ActionMessage state={state} />
     </div>
@@ -268,7 +276,10 @@ export function GenerateReportForm({ weeklyPlanId }) {
     <div>
       <form action={formAction}>
         <input type="hidden" name="weeklyPlanId" value={weeklyPlanId} />
-        <SubmitButton variant="secondary">Buat / Refresh Laporan</SubmitButton>
+        <SubmitButton variant="secondary" size="sm">
+          <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Buat / Refresh Laporan</span>
+        </SubmitButton>
       </form>
       <ActionMessage state={state} />
     </div>
@@ -277,26 +288,26 @@ export function GenerateReportForm({ weeklyPlanId }) {
 
 export function VersionHistory({ versions }) {
   if (!versions || versions.length === 0) {
-    return <p className="text-xs text-gray-400">Belum ada snapshot versi.</p>;
+    return <p className="text-xs text-zinc-500">Belum ada snapshot versi.</p>;
   }
 
   return (
-    <ol className="space-y-2 text-xs text-gray-300">
+    <ol className="space-y-2 text-xs text-zinc-300">
       {versions.map((version) => (
         <li
           key={version.id}
-          className="rounded-lg border border-white/10 bg-white/[0.02] p-2"
+          className="rounded-xl border border-white/[0.08] bg-[#131617] p-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[#12e6df]">
+            <span className="font-mono font-semibold text-[#12E6DF]">
               Versi {version.version}
             </span>
-            <span className="text-gray-400">
+            <span className="text-zinc-500">
               {formatDateTime(version.createdAt)}
             </span>
           </div>
-          <p className="mt-1 text-gray-400">
-            {version.editReason || "snapshot"}
+          <p className="mt-1 text-zinc-400">
+            {version.editReason || "Snapshot otomatis"}
           </p>
         </li>
       ))}
@@ -306,53 +317,74 @@ export function VersionHistory({ versions }) {
 
 export function ReportSummary({ report }) {
   if (!report) {
-    return <p className="text-xs text-gray-400">Laporan belum dibuat.</p>;
+    return <p className="text-xs text-zinc-500">Laporan belum dibuat.</p>;
   }
 
   return (
-    <div className="space-y-2 text-xs text-gray-300">
+    <div className="space-y-2.5 text-xs text-zinc-300">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-[#12e6df]/10 px-2 py-0.5 font-semibold text-[#12e6df]">
-          Skor {report.complianceScore ?? "-"}
-        </span>
-        {report.isProvisional && (
-          <span className="rounded-full bg-amber-400/10 px-2 py-0.5 font-semibold text-amber-300">
-            Sementara
-          </span>
-        )}
-        {report.isFullyCompliant && (
-          <span className="rounded-full bg-emerald-400/10 px-2 py-0.5 font-semibold text-emerald-300">
-            Tuntas
-          </span>
-        )}
+        <Badge variant="primary">Skor {report.complianceScore ?? "-"}</Badge>
+        {report.isProvisional && <Badge variant="warning">Sementara</Badge>}
+        {report.isFullyCompliant && <Badge variant="success">Tuntas</Badge>}
       </div>
 
-      <p>
-        Workout: {report.workoutCompleted}/{report.workoutTotal} (
-        {report.workoutPercentage}%)
-      </p>
-      <p>
-        Meal: {report.mealCompleted}/{report.mealTotal} ({report.mealPercentage}%)
-      </p>
-      <p>
-        Langkah: {report.stepTotal}/{report.stepTargetTotal} (
-        {report.stepPercentage}%) &middot; tidak masuk skor
-      </p>
-      <p className="text-gray-500">
-        Skor = 60% workout + 40% meal
+      <div className="grid grid-cols-3 gap-2 pt-1">
+        <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
+          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Workout</p>
+          <p className="mt-0.5 font-mono font-bold text-white">
+            {report.workoutCompleted}/{report.workoutTotal}
+          </p>
+          <p className="text-[11px] text-[#12E6DF]">{report.workoutPercentage}%</p>
+        </div>
+        <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
+          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Nutrisi</p>
+          <p className="mt-0.5 font-mono font-bold text-white">
+            {report.mealCompleted}/{report.mealTotal}
+          </p>
+          <p className="text-[11px] text-emerald-300">{report.mealPercentage}%</p>
+        </div>
+        <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
+          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Langkah</p>
+          <p className="mt-0.5 font-mono font-bold text-white">
+            {Number(report.stepTotal || 0).toLocaleString("id-ID")}
+          </p>
+          <p className="text-[11px] text-sky-300">{report.stepPercentage}%</p>
+        </div>
+      </div>
+
+      <p className="text-[11px] text-zinc-500">
+        Rumus skor: 60% workout + 40% nutrisi (langkah sebagai indikator tambahan).
       </p>
     </div>
   );
 }
 
+function parsePlanJson(raw) {
+  if (!raw) return {};
+  if (typeof raw === "object") return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
 export function OverridePlanForm({ plan }) {
   const [state, formAction] = useActionState(overridePlanAction, null);
+  const initialObj = parsePlanJson(plan.aiRawResponse ?? plan.ai_raw_response);
+  const [mode, setMode] = useState("visual"); // "visual" | "json"
+  const [jsonText, setJsonText] = useState(() => JSON.stringify(initialObj, null, 2));
   const [jsonError, setJsonError] = useState("");
+  const [summaryNote, setSummaryNote] = useState(
+    initialObj?.summary || initialObj?.weeklyFocus || ""
+  );
+  const [dailyStepTarget, setDailyStepTarget] = useState(
+    initialObj?.dailyStepTarget ?? initialObj?.stepTarget ?? ""
+  );
 
-  const initialResponse = plan.aiRawResponse ?? plan.ai_raw_response ?? {};
   const isPublished = Boolean(plan.published_at ?? plan.publishedAt);
   const lockAtRaw = plan.edit_locked_at ?? plan.editLockedAt;
-  const lockAtDate = lockAtRaw ? new Date(lockAtRaw) : null;
+  const lockAtDate = toDate(lockAtRaw);
   const isLockPast =
     lockAtDate != null &&
     !Number.isNaN(lockAtDate.getTime()) &&
@@ -364,117 +396,165 @@ export function OverridePlanForm({ plan }) {
       isLockPast
   );
 
-  let formattedResponse = "";
-
-  try {
-    const parsed =
-      typeof initialResponse === "string"
-        ? JSON.parse(initialResponse)
-        : initialResponse;
-
-    formattedResponse = JSON.stringify(parsed, null, 2);
-  } catch {
-    formattedResponse = String(initialResponse);
+  function syncVisualToJson(nextSummary, nextSteps) {
+    try {
+      const current = JSON.parse(jsonText || "{}");
+      if (nextSummary !== undefined) current.summary = nextSummary;
+      if (nextSteps !== undefined && nextSteps !== "") {
+        current.dailyStepTarget = Number(nextSteps);
+      }
+      setJsonText(JSON.stringify(current, null, 2));
+      setJsonError("");
+    } catch {
+      // Biarkan JSON text apa adanya jika sedang invalid
+    }
   }
 
   return (
-    <details style={{ marginTop: 16 }}>
-      <summary
-        style={{
-          cursor: "pointer",
-          color: "#12E6DF",
-          fontWeight: 600,
-          fontSize: 14,
-        }}
-      >
-        Edit / Override Plan
+    <details className="mt-4 rounded-xl border border-white/[0.08] bg-[#131617] p-4">
+      <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-[#12E6DF] select-none">
+        <span className="inline-flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          <span>Edit / Override Program</span>
+        </span>
+        <span className="text-xs font-normal text-zinc-500">Klik untuk buka</span>
       </summary>
 
       {isPublished && !isLocked && (
-        <p className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-xs leading-5 text-amber-200">
-          Plan ini sudah terlihat klien. Perubahan disimpan sebagai versi baru.
-          Hari yang sudah berjalan atau sudah punya log user tidak bisa diubah.
+        <p className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/8 p-3 text-xs leading-relaxed text-amber-200">
+          Program ini sudah terlihat oleh klien. Perubahan akan disimpan sebagai
+          versi baru. Hari yang sudah berjalan atau memiliki log tidak dapat diubah.
         </p>
       )}
 
       {isLocked && (
-        <p className="mt-3 rounded-lg border border-red-400/20 bg-red-400/5 p-3 text-xs leading-5 text-red-200">
-          Batas edit sudah lewat. Plan terkunci dan tidak bisa diubah lagi.
+        <p className="mt-3 rounded-xl border border-red-500/25 bg-red-500/8 p-3 text-xs leading-relaxed text-red-200">
+          Batas waktu edit telah berakhir. Program terkunci dan tidak dapat diubah lagi.
         </p>
       )}
 
-      <form action={formAction} style={{ marginTop: 16 }}>
+      <form action={formAction} className="mt-4 space-y-4">
         <input type="hidden" name="planId" value={plan.id} />
 
-        <div className="auth-field">
-          <label htmlFor={`evaluation-${plan.id}`}>Coach Evaluation</label>
-
-          <textarea
+        <div>
+          <Label htmlFor={`evaluation-${plan.id}`}>Catatan Evaluasi Trainer</Label>
+          <Textarea
             id={`evaluation-${plan.id}`}
             name="evalMessage"
             defaultValue={plan.evalMessage ?? plan.eval_message ?? ""}
-            rows={4}
-            placeholder="Masukkan catatan evaluasi..."
-            style={{
-              width: "100%",
-              marginTop: 8,
-              padding: 12,
-              borderRadius: 8,
-              background: "#202324",
-              color: "white",
-              border: "1px solid #454849",
-              resize: "vertical",
-            }}
+            rows={3}
+            disabled={isLocked}
+            placeholder="Masukkan catatan evaluasi atau arahan untuk klien minggu ini..."
           />
         </div>
 
-        <div className="auth-field" style={{ marginTop: 16 }}>
-          <label htmlFor={`response-${plan.id}`}>
-            AI Raw Response (JSON)
-          </label>
-
-          <textarea
-            id={`response-${plan.id}`}
-            name="aiRawResponse"
-            defaultValue={formattedResponse}
-            rows={8}
-            placeholder="Masukkan JSON plan..."
-            spellCheck={false}
-            onChange={(e) => {
-              const raw = e.target.value.trim();
-              if (!raw) {
-                setJsonError("");
-                return;
-              }
-              try {
-                JSON.parse(raw);
-                setJsonError("");
-              } catch (err) {
-                setJsonError(`Format JSON tidak valid: ${err.message}`);
-              }
-            }}
-            style={{
-              width: "100%",
-              marginTop: 8,
-              padding: 12,
-              borderRadius: 8,
-              background: "#202324",
-              color: "white",
-              border: jsonError ? "1px solid #f87171" : "1px solid #454849",
-              fontFamily: "monospace",
-              fontSize: 12,
-              resize: "vertical",
-            }}
-          />
-          {jsonError && (
-            <p className="mt-1.5 text-xs text-red-400" role="alert">
-              {jsonError}
-            </p>
-          )}
+        {/* Mode Switcher: Visual vs Raw JSON */}
+        <div className="flex items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            Data Program AI
+          </span>
+          <div className="inline-flex rounded-lg border border-white/10 bg-[#181B1D] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setMode("visual")}
+              className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                mode === "visual"
+                  ? "bg-[#12E6DF] text-[#0A1011]"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Ringkas
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("json")}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                mode === "json"
+                  ? "bg-[#12E6DF] text-[#0A1011]"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <Code2 className="h-3 w-3" />
+              <span>JSON Lanjutan</span>
+            </button>
+          </div>
         </div>
 
-        <div style={{ marginTop: 16 }}>
-          <SubmitButton variant="secondary" disabled={isLocked || Boolean(jsonError)}>
+        {mode === "visual" ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor={`summary-${plan.id}`}>Ringkasan Fokus Mingguan</Label>
+              <Input
+                id={`summary-${plan.id}`}
+                type="text"
+                disabled={isLocked}
+                value={summaryNote}
+                placeholder="Contoh: Fokus hipertrofi upper body & defisit ringan"
+                onChange={(e) => {
+                  setSummaryNote(e.target.value);
+                  syncVisualToJson(e.target.value, undefined);
+                }}
+              />
+            </div>
+            <div>
+              <Label htmlFor={`steps-${plan.id}`}>Target Langkah Harian</Label>
+              <Input
+                id={`steps-${plan.id}`}
+                type="number"
+                min={1000}
+                step={500}
+                disabled={isLocked}
+                value={dailyStepTarget}
+                placeholder="Contoh: 8000"
+                onChange={(e) => {
+                  setDailyStepTarget(e.target.value);
+                  syncVisualToJson(undefined, e.target.value);
+                }}
+              />
+            </div>
+            <input type="hidden" name="aiRawResponse" value={jsonText} />
+          </div>
+        ) : (
+          <div>
+            <Textarea
+              id={`response-${plan.id}`}
+              name="aiRawResponse"
+              value={jsonText}
+              rows={9}
+              disabled={isLocked}
+              spellCheck={false}
+              className={`font-mono text-xs ${
+                jsonError ? "border-red-400 focus:border-red-400" : ""
+              }`}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setJsonText(raw);
+                if (!raw.trim()) {
+                  setJsonError("");
+                  return;
+                }
+                try {
+                  JSON.parse(raw);
+                  setJsonError("");
+                } catch (err) {
+                  setJsonError(`Format JSON tidak valid: ${err.message}`);
+                }
+              }}
+            />
+            {jsonError && (
+              <p className="mt-1.5 text-xs text-red-400" role="alert">
+                {jsonError}
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="pt-1">
+          <SubmitButton
+            variant="secondary"
+            size="sm"
+            disabled={isLocked || Boolean(jsonError)}
+          >
             Simpan Override
           </SubmitButton>
         </div>
