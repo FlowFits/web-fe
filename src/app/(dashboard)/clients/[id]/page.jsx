@@ -98,11 +98,18 @@ export default async function ClientDetailPage({ params }) {
 
   const encodedId = encodeURIComponent(id);
 
-  const [userResult, healthResult, statsResult, plansResult] = await Promise.all([
+  const [
+    userResult,
+    healthResult,
+    statsResult,
+    plansResult,
+    preferencesResult,
+  ] = await Promise.all([
     loadSection(`/users/${encodedId}`),
     loadSection(`/health-profile?userId=${encodedId}`),
     loadSection(`/clients/${encodedId}/stats?days=30`),
     loadSection(`/weekly-plans?clientId=${encodedId}`),
+    loadSection(`/client-preferences?userId=${encodedId}`),
   ]);
 
   if (
@@ -116,6 +123,17 @@ export default async function ClientDetailPage({ params }) {
   const hp = healthResult.data?.healthProfile ?? null;
   const stats = statsResult.data?.stats ?? null;
   const weeklyPlans = plansResult.data?.weeklyPlans ?? [];
+  const preferences = preferencesResult.data?.preferences ?? null;
+  const workoutDays = preferences?.workoutDays ?? preferences?.workout_days ?? [];
+  const dayLabels = {
+    MONDAY: "Senin",
+    TUESDAY: "Selasa",
+    WEDNESDAY: "Rabu",
+    THURSDAY: "Kamis",
+    FRIDAY: "Jumat",
+    SATURDAY: "Sabtu",
+    SUNDAY: "Minggu",
+  };
 
   const fullName = client?.fullName || client?.full_name || "Detail Klien";
   const weightHistory = normalizeHistory(stats?.weightHistory, [
@@ -260,6 +278,56 @@ export default async function ClientDetailPage({ params }) {
                 </div>
               ))}
             </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Weekly Workout Schedule */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#12E6DF]/12 text-[#12E6DF]">
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <div>
+              <CardTitle>Jadwal Latihan</CardTitle>
+              <CardDescription>
+                Hari latihan dan istirahat mingguan yang dipilih klien.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {workoutDays.length === 0 ? (
+            <p className="text-sm text-zinc-400">
+              Klien belum memilih hari latihan.
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(dayLabels).map(([day, label]) => {
+                const isWorkout = workoutDays.includes(day);
+                return (
+                  <span
+                    key={day}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                      isWorkout
+                        ? "border-[#12E6DF]/35 bg-[#12E6DF]/12 text-[#12E6DF]"
+                        : "border-white/[0.08] bg-white/[0.04] text-zinc-400"
+                    }`}
+                  >
+                    {label}
+                    {isWorkout ? " · Latihan" : " · Rest"}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          {preferences?.scheduleNextEditAt && (
+            <p className="mt-3 text-xs text-zinc-400">
+              {preferences.scheduleEditAllowed
+                ? "Jadwal bisa diubah klien sekarang."
+                : `Klien bisa mengubah jadwal lagi pada ${preferences.scheduleNextEditAt}.`}
+            </p>
           )}
         </CardContent>
       </Card>

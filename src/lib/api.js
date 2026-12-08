@@ -155,6 +155,15 @@ export async function api(
       json?.error ||
       `Request gagal (${res.status})`;
 
+    const isAuthEndpoint = path.startsWith("/auth/");
+    if (res.status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
+      await clearSession();
+      if (!window.location.pathname.startsWith("/login")) {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/login";
+      }
+    }
+
     throw new ApiError(message, res.status);
   }
 

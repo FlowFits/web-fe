@@ -44,7 +44,9 @@ export default function LoginForm() {
       const data = await login(email, password, remember);
       if (data?.role !== "TRAINER" && data?.role !== "ADMIN") {
         await logout();
-        setError("Akun ini tidak memiliki akses ke dashboard web.");
+        setError(
+          "Portal web hanya untuk Personal Trainer. Akun klien silakan masuk melalui aplikasi mobile FlowFits."
+        );
         return;
       }
       toast.success("Berhasil masuk ke FlowFits Studio.");

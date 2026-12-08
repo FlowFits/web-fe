@@ -352,6 +352,22 @@ export function ReportSummary({ report }) {
         </div>
       </div>
 
+      {report.mealIntake?.daysOverTarget > 0 && (
+        <p className="text-[11px] text-amber-300">
+          Asupan melebihi target harian pada {report.mealIntake.daysOverTarget} hari
+          (total kelebihan {report.mealIntake.totalExcessCalories} kkal).
+        </p>
+      )}
+      {report.mealSubstitutions?.count > 0 && (
+        <p className="text-[11px] text-zinc-400">
+          {report.mealSubstitutions.count} makan diganti custom meal
+          {report.mealSubstitutions.categories?.length
+            ? ` (${report.mealSubstitutions.categories.join(", ")})`
+            : ""}
+          .
+        </p>
+      )}
+
       <p className="text-[11px] text-zinc-500">
         Rumus skor: 60% workout + 40% nutrisi (langkah sebagai indikator tambahan).
       </p>
