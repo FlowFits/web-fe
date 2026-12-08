@@ -2,8 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, AlertCircle, CheckCircle2, KeyRound, LockKeyhole, Mail } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  KeyRound,
+  LockKeyhole,
+  Mail,
+} from "lucide-react";
 import { sendOtp, resetPassword } from "../../../lib/api";
+import { Button, Label } from "../../../components/ui";
+
+const INPUT_CLASS =
+  "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
 
 export default function ForgotPasswordForm() {
   const router = useRouter();
@@ -96,12 +107,16 @@ export default function ForgotPasswordForm() {
     setLoading(true);
     try {
       await resetPassword(email, otp, newPassword);
-      setSuccessMsg("Kata sandi berhasil diperbarui! Mengalihkan ke halaman login...");
+      setSuccessMsg(
+        "Kata sandi berhasil diperbarui! Mengalihkan ke halaman masuk..."
+      );
       redirectTimerRef.current = setTimeout(() => {
         router.push("/login");
       }, 2000);
     } catch (err) {
-      setError(err.message || "Gagal mereset kata sandi. Pastikan kode OTP benar.");
+      setError(
+        err.message || "Gagal mereset kata sandi. Pastikan kode OTP benar."
+      );
     } finally {
       setLoading(false);
     }
@@ -109,20 +124,21 @@ export default function ForgotPasswordForm() {
 
   if (step === 1) {
     return (
-      <form className="auth-form" onSubmit={handleSendOtp} noValidate>
+      <form className="space-y-4" onSubmit={handleSendOtp} noValidate>
         {error && (
-          <div className="auth-error" role="alert">
-            <AlertCircle className="icon" />
+          <div
+            className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-200"
+            role="alert"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="auth-field">
-          <div className="auth-field-header">
-            <label htmlFor="reset-email">Email Akun</label>
-          </div>
-          <div className="auth-input-wrap">
-            <Mail className="auth-input-icon" />
+        <div>
+          <Label htmlFor="reset-email">Email Akun</Label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
             <input
               id="reset-email"
               type="email"
@@ -131,61 +147,69 @@ export default function ForgotPasswordForm() {
               placeholder="nama@email.com"
               autoComplete="email"
               required
+              className={INPUT_CLASS}
             />
           </div>
         </div>
 
-        <button
+        <Button
           type="submit"
-          className="button button-primary auth-submit"
-          disabled={loading}
+          variant="primary"
+          size="lg"
+          loading={loading}
+          className="w-full"
         >
-          {loading ? "Mengirim OTP..." : "Kirim Kode OTP"}
-          {!loading && <ArrowRight className="icon" />}
-        </button>
+          <span>{loading ? "Mengirim OTP..." : "Kirim Kode OTP"}</span>
+          {!loading && <ArrowRight className="h-4 w-4" />}
+        </Button>
       </form>
     );
   }
 
   return (
-    <form className="auth-form" onSubmit={handleResetPassword} noValidate>
+    <form className="space-y-4" onSubmit={handleResetPassword} noValidate>
       {error && (
-        <div className="auth-error" role="alert">
-          <AlertCircle className="icon" />
+        <div
+          className="flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-200"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400 flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-300">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reset-otp">Kode OTP (6 Digit)</label>
+      <div>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <Label htmlFor="reset-otp" className="mb-0">
+            Kode OTP (6 Digit)
+          </Label>
           <span className="flex items-center gap-3">
             <button
               type="button"
-              className="text-xs text-gray-400 hover:text-white disabled:opacity-50"
+              className="text-xs font-semibold text-[#12E6DF] hover:underline disabled:text-zinc-500 disabled:no-underline cursor-pointer"
               onClick={handleResendOtp}
               disabled={loading || resendIn > 0}
             >
-              {resendIn > 0 ? `Kirim ulang (${resendIn}s)` : "Kirim ulang kode"}
+              {resendIn > 0 ? `Kirim ulang (${resendIn}s)` : "Kirim ulang"}
             </button>
             <button
               type="button"
-              className="text-xs text-gray-400 hover:text-white"
+              className="text-xs text-zinc-400 hover:text-white cursor-pointer"
               onClick={() => setStep(1)}
             >
               Ganti Email
             </button>
           </span>
         </div>
-        <div className="auth-input-wrap">
-          <KeyRound className="auth-input-icon" />
+        <div className="relative">
+          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reset-otp"
             type="text"
@@ -194,17 +218,15 @@ export default function ForgotPasswordForm() {
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             placeholder="123456"
             required
-            className="tracking-widest font-mono text-center text-lg"
+            className={`${INPUT_CLASS} text-center font-mono text-lg tracking-[0.35em]`}
           />
         </div>
       </div>
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reset-password">Kata Sandi Baru</label>
-        </div>
-        <div className="auth-input-wrap">
-          <LockKeyhole className="auth-input-icon" />
+      <div>
+        <Label htmlFor="reset-password">Kata Sandi Baru</Label>
+        <div className="relative">
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reset-password"
             type="password"
@@ -212,16 +234,17 @@ export default function ForgotPasswordForm() {
             onChange={(e) => setNewPassword(e.target.value)}
             placeholder="Minimal 8 karakter"
             required
+            className={INPUT_CLASS}
           />
         </div>
       </div>
 
-      <div className="auth-field">
-        <div className="auth-field-header">
-          <label htmlFor="reset-confirm-password">Konfirmasi Kata Sandi Baru</label>
-        </div>
-        <div className="auth-input-wrap">
-          <LockKeyhole className="auth-input-icon" />
+      <div>
+        <Label htmlFor="reset-confirm-password">
+          Konfirmasi Kata Sandi Baru
+        </Label>
+        <div className="relative">
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id="reset-confirm-password"
             type="password"
@@ -229,19 +252,21 @@ export default function ForgotPasswordForm() {
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Ulangi kata sandi baru"
             required
+            className={INPUT_CLASS}
           />
         </div>
       </div>
 
-      <button
+      <Button
         type="submit"
-        className="button button-primary auth-submit"
-        disabled={loading}
+        variant="primary"
+        size="lg"
+        loading={loading}
+        className="w-full"
       >
-        {loading ? "Menyimpan..." : "Reset Kata Sandi"}
-        {!loading && <ArrowRight className="icon" />}
-      </button>
+        <span>{loading ? "Menyimpan..." : "Reset Kata Sandi"}</span>
+        {!loading && <ArrowRight className="h-4 w-4" />}
+      </Button>
     </form>
   );
 }
-

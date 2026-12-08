@@ -1,11 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Dumbbell, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, Dumbbell, Search, SlidersHorizontal } from "lucide-react";
 
 import { serverGet } from "../../../lib/server-api";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  Input,
+  Label,
+  Select,
+} from "../../../components/ui";
+import { EmptyState } from "../../../components/empty-state";
 
 export const metadata = {
-  title: "Workout Library | FlowFits",
+  title: "Katalog Latihan | FlowFits",
 };
 
 const PAGE_SIZE = 24;
@@ -22,16 +32,16 @@ function buildQuery(params) {
   return query.toString();
 }
 
-function levelClass(level) {
+function levelBadgeVariant(level) {
   switch (String(level).toLowerCase()) {
     case "beginner":
-      return "bg-emerald-400/10 text-emerald-300 border-emerald-400/20";
+      return "success";
     case "intermediate":
-      return "bg-amber-400/10 text-amber-300 border-amber-400/20";
+      return "warning";
     case "expert":
-      return "bg-red-400/10 text-red-300 border-red-400/20";
+      return "danger";
     default:
-      return "bg-white/5 text-gray-300 border-white/10";
+      return "neutral";
   }
 }
 
@@ -87,224 +97,193 @@ export default async function WorkoutLibraryPage({ searchParams }) {
     })}`;
 
   return (
-    <>
-      <section className="page-heading">
-        <div>
-          <p className="eyebrow">WORKOUT LIBRARY</p>
-          <h1>Katalog Latihan</h1>
-          <p>
-            Cari gerakan berdasarkan nama, bagian tubuh, alat, dan level.
-            Katalog ini dipakai juga oleh AI weekly plan generator.
-          </p>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
+          KATALOG LATIHAN
+        </p>
+        <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          Perpustakaan Gerakan Latihan
+        </h1>
+        <p className="mt-1 text-sm text-zinc-400">
+          Cari gerakan berdasarkan nama, bagian tubuh, alat, dan level. Katalog ini dipakai juga oleh AI weekly plan generator.
+        </p>
+      </div>
 
-      <section className="panel mb-6 rounded-xl p-4">
-        <form
-          method="GET"
-          action="/workout-library"
-          className="grid gap-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
-        >
-          <div>
-            <label
-              htmlFor="q"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Cari latihan
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-              <input
-                id="q"
-                name="q"
-                type="search"
-                defaultValue={q}
-                placeholder="Bench press, squat, plank..."
-                className="w-full rounded-lg border border-white/10 bg-[#202324] py-3 pl-9 pr-3 text-sm text-white"
-              />
+      {/* Filter Bar */}
+      <Card>
+        <CardContent className="p-5">
+          <form
+            method="GET"
+            action="/workout-library"
+            className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
+          >
+            <div>
+              <Label htmlFor="q">Cari Latihan</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Input
+                  id="q"
+                  name="q"
+                  type="search"
+                  defaultValue={q}
+                  placeholder="Bench press, squat, plank..."
+                  className="pl-9"
+                />
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="bodyPart"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Bagian tubuh
-            </label>
-            <select
-              id="bodyPart"
-              name="bodyPart"
-              defaultValue={bodyPart}
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-3 text-sm text-white"
-            >
-              <option value="">Semua</option>
-              {(filters.bodyParts ?? []).map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <Label htmlFor="bodyPart">Bagian Tubuh</Label>
+              <Select id="bodyPart" name="bodyPart" defaultValue={bodyPart}>
+                <option value="">Semua</option>
+                {(filters.bodyParts ?? []).map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-          <div>
-            <label
-              htmlFor="equipment"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Alat
-            </label>
-            <select
-              id="equipment"
-              name="equipment"
-              defaultValue={equipment}
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-3 text-sm text-white"
-            >
-              <option value="">Semua</option>
-              {(filters.equipment ?? []).map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <Label htmlFor="equipment">Alat</Label>
+              <Select id="equipment" name="equipment" defaultValue={equipment}>
+                <option value="">Semua</option>
+                {(filters.equipment ?? []).map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-          <div>
-            <label
-              htmlFor="level"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Level
-            </label>
-            <select
-              id="level"
-              name="level"
-              defaultValue={level}
-              className="w-full rounded-lg border border-white/10 bg-[#202324] px-3 py-3 text-sm text-white"
-            >
-              <option value="">Semua</option>
-              {(filters.levels ?? []).map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div>
+              <Label htmlFor="level">Level</Label>
+              <Select id="level" name="level" defaultValue={level}>
+                <option value="">Semua</option>
+                {(filters.levels ?? []).map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-          <div className="flex items-end gap-2">
-            <button type="submit" className="button button-primary">
-              <SlidersHorizontal className="icon" />
-              Filter
-            </button>
-            {hasFilters && (
-              <Link
-                href="/workout-library"
-                className="button button-secondary"
-              >
-                Reset
-              </Link>
-            )}
-          </div>
-        </form>
-      </section>
+            <div className="flex items-end gap-2">
+              <Button type="submit" variant="primary" size="md">
+                <SlidersHorizontal className="h-4 w-4" />
+                <span>Filter</span>
+              </Button>
+              {hasFilters && (
+                <Link
+                  href="/workout-library"
+                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/12 bg-[#181B1D] px-4 text-xs font-semibold text-zinc-200 transition hover:border-white/25 hover:text-white"
+                >
+                  Reset
+                </Link>
+              )}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
-      {error && (
-        <section className="panel mb-6" aria-live="polite">
-          <div className="state-card">
-            <h2>Gagal memuat katalog</h2>
-            <p>{error}</p>
-          </div>
-        </section>
-      )}
-
-      {!error && exercises.length === 0 && (
-        <section className="panel" aria-live="polite">
-          <div className="state-card">
-            <h2>Latihan tidak ditemukan</h2>
-            <p>
-              Coba kata kunci lain atau reset filter untuk melihat seluruh
-              katalog.
-            </p>
-          </div>
-        </section>
-      )}
-
-      {!error && exercises.length > 0 && (
+      {error ? (
+        <Card aria-live="polite">
+          <CardContent className="p-6">
+            <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-200">
+              {error}
+            </div>
+          </CardContent>
+        </Card>
+      ) : exercises.length === 0 ? (
+        <Card aria-live="polite">
+          <CardContent className="p-8">
+            <EmptyState
+              icon={Dumbbell}
+              title="Latihan Tidak Ditemukan"
+              description="Coba kata kunci lain atau reset filter untuk melihat seluruh katalog."
+            />
+          </CardContent>
+        </Card>
+      ) : (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
             <span>
-              Menampilkan {exercises.length} dari{" "}
-              {Number(pagination.total ?? 0).toLocaleString("id-ID")} latihan
+              Menampilkan{" "}
+              <strong className="text-white">{exercises.length}</strong> dari{" "}
+              <strong className="text-white">
+                {Number(pagination.total ?? 0).toLocaleString("id-ID")}
+              </strong>{" "}
+              latihan
             </span>
-            <span>
-              Halaman {page} dari {totalPages}
+            <span className="font-mono">
+              Halaman {page} / {totalPages}
             </span>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {exercises.map((exercise) => (
-              <article
-                key={exercise.exerciseId}
-                className="rounded-xl border border-white/10 bg-[var(--ff-surface)] p-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#12e6df]/10 text-[#12e6df]">
-                      <Dumbbell className="h-4 w-4" />
+              <Card key={exercise.exerciseId} variant="interactive">
+                <CardContent className="p-5">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#12E6DF]/12 text-[#12E6DF]">
+                      <Dumbbell className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="truncate text-sm font-bold">
+                      <h2 className="truncate text-sm font-bold text-white">
                         {exercise.exerciseName}
                       </h2>
-                      <p className="mt-0.5 text-xs text-gray-400">
+                      <p className="mt-0.5 text-xs text-zinc-400">
                         {exercise.bodyPart} · {exercise.equipment}
                       </p>
                     </div>
                   </div>
-                </div>
 
-                <p className="mt-3 line-clamp-3 min-h-[48px] text-xs leading-5 text-gray-400">
-                  {exercise.description ||
-                    "Deskripsi gerakan belum tersedia di dataset."}
-                </p>
+                  <p className="mt-3 line-clamp-3 min-h-[54px] text-xs leading-relaxed text-zinc-400">
+                    {exercise.description ||
+                      "Deskripsi gerakan belum tersedia di dataset."}
+                  </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${levelClass(
-                      exercise.level
-                    )}`}
-                  >
-                    {exercise.level}
-                  </span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-gray-300">
-                    {exercise.exerciseType}
-                  </span>
-                  <span className="ml-auto font-mono text-[10px] text-gray-500">
-                    {exercise.exerciseId}
-                  </span>
-                </div>
-              </article>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
+                    <Badge variant={levelBadgeVariant(exercise.level)}>
+                      {exercise.level}
+                    </Badge>
+                    <Badge variant="neutral">{exercise.exerciseType}</Badge>
+                    <span className="ml-auto font-mono text-[10px] text-zinc-500">
+                      {exercise.exerciseId}
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
 
           {totalPages > 1 && (
             <nav
-              className="mt-6 flex flex-wrap items-center justify-between gap-3"
+              className="flex flex-wrap items-center justify-between gap-3 pt-2"
               aria-label="Pagination"
             >
               {page > 1 ? (
-                <Link href={pageHref(page - 1)} className="button button-secondary">
-                  ← Sebelumnya
+                <Link
+                  href={pageHref(page - 1)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/12 bg-[#181B1D] px-4 text-xs font-semibold text-zinc-200 transition hover:border-[#12E6DF]/40 hover:text-[#12E6DF]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Sebelumnya</span>
                 </Link>
               ) : (
                 <span />
               )}
-              <span className="text-sm text-gray-400">
-                {page} / {totalPages}
+              <span className="font-mono text-xs text-zinc-400">
+                Halaman {page} dari {totalPages}
               </span>
               {page < totalPages ? (
-                <Link href={pageHref(page + 1)} className="button button-secondary">
-                  Berikutnya →
+                <Link
+                  href={pageHref(page + 1)}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/12 bg-[#181B1D] px-4 text-xs font-semibold text-zinc-200 transition hover:border-[#12E6DF]/40 hover:text-[#12E6DF]"
+                >
+                  <span>Berikutnya</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               ) : (
                 <span />
@@ -313,6 +292,6 @@ export default async function WorkoutLibraryPage({ searchParams }) {
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

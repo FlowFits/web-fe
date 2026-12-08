@@ -15,11 +15,29 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { Dialog } from "../../../components/dialog";
-import { fetchToday, createCustomMeal, deleteCustomMeal } from "../../../lib/api";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Select,
+  Skeleton,
+} from "../../../components/ui";
+import { EmptyState } from "../../../components/empty-state";
+import {
+  fetchToday,
+  createCustomMeal,
+  deleteCustomMeal,
+} from "../../../lib/api";
 
 export default function NutritionClientView({ clients = [] }) {
   const [selectedClientId, setSelectedClientId] = useState(
-    clients.length > 0 ? (clients[0].client_id || clients[0].id) : ""
+    clients.length > 0 ? clients[0].client_id || clients[0].id : ""
   );
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [todayData, setTodayData] = useState(null);
@@ -83,11 +101,9 @@ export default function NutritionClientView({ clients = [] }) {
         fats: Number(formFats) || 0,
       });
 
-      // Reset form & close modal
       setFormFoodName("");
       setFormPortion("");
       setIsModalOpen(false);
-      // Reload today data
       await loadData(selectedClientId, date);
     } catch (err) {
       setFormError(err.message || "Gagal menyimpan custom meal.");
@@ -118,292 +134,348 @@ export default function NutritionClientView({ clients = [] }) {
 
   const meal = todayData?.meal;
   const macroSummary = meal?.macroSummary;
-  const targets = macroSummary?.targets || { calories: 0, protein: 0, carbs: 0, fats: 0 };
-  const consumed = macroSummary?.consumed || { calories: 0, protein: 0, carbs: 0, fats: 0 };
-  const percentages = macroSummary?.percentages || { calories: 0, protein: 0, carbs: 0, fats: 0 };
+  const targets = macroSummary?.targets || {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+  };
+  const consumed = macroSummary?.consumed || {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+  };
+  const percentages = macroSummary?.percentages || {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+  };
   const planItems = meal?.items || [];
   const customMeals = meal?.customMeals || [];
+
+  const macroCards = [
+    {
+      label: "Kalori",
+      icon: Flame,
+      iconColor: "text-amber-400",
+      barColor: "bg-amber-400",
+      value: consumed.calories,
+      target: targets.calories,
+      unit: "kkal",
+      percent: percentages.calories,
+    },
+    {
+      label: "Protein",
+      icon: Dumbbell,
+      iconColor: "text-[#12E6DF]",
+      barColor: "bg-[#12E6DF]",
+      value: consumed.protein,
+      target: targets.protein,
+      unit: "g",
+      percent: percentages.protein,
+    },
+    {
+      label: "Karbohidrat",
+      icon: Wheat,
+      iconColor: "text-emerald-400",
+      barColor: "bg-emerald-400",
+      value: consumed.carbs,
+      target: targets.carbs,
+      unit: "g",
+      percent: percentages.carbs,
+    },
+    {
+      label: "Lemak",
+      icon: Droplet,
+      iconColor: "text-rose-400",
+      barColor: "bg-rose-400",
+      value: consumed.fats,
+      target: targets.fats,
+      unit: "g",
+      percent: percentages.fats,
+    },
+  ];
 
   return (
     <div className="space-y-6">
       {/* FILTER CONTROLS */}
-      <section className="panel flex flex-wrap items-center justify-between gap-4 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="client-select" className="text-xs font-semibold text-gray-400">
-            Pilih Klien:
-          </label>
-          <select
-            id="client-select"
-            value={selectedClientId}
-            onChange={(e) => setSelectedClientId(e.target.value)}
-            className="rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-          >
-            {clients.map((c) => {
-              const id = c.client_id || c.id;
-              const name = c.client_name || c.client_email || "Klien";
-              return (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              );
-            })}
-          </select>
+      <Card>
+        <CardContent className="flex flex-wrap items-end justify-between gap-4 p-5">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="min-w-[220px]">
+              <Label htmlFor="client-select">Pilih Klien</Label>
+              <Select
+                id="client-select"
+                value={selectedClientId}
+                onChange={(e) => setSelectedClientId(e.target.value)}
+              >
+                {clients.map((c) => {
+                  const id = c.client_id || c.id;
+                  const name = c.client_name || c.client_email || "Klien";
+                  return (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  );
+                })}
+              </Select>
+            </div>
 
-          <label htmlFor="date-select" className="text-xs font-semibold text-gray-400 ml-2">
-            Tanggal:
-          </label>
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-gray-400" />
-            <input
-              id="date-select"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="rounded-xl border border-white/10 bg-[#17191A] px-3 py-1.5 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-            />
+            <div className="min-w-[180px]">
+              <Label htmlFor="date-select">Tanggal</Label>
+              <div className="relative">
+                <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Input
+                  id="date-select"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
           </div>
-        </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsModalOpen(true);
-            setFormError("");
-          }}
-          className="button button-primary text-xs"
-        >
-          <PlusCircle className="w-4 h-4 mr-1.5 inline" />
-          + Catat Custom Meal
-        </button>
-      </section>
+          <Button
+            type="button"
+            variant="primary"
+            size="md"
+            onClick={() => {
+              setIsModalOpen(true);
+              setFormError("");
+            }}
+          >
+            <PlusCircle className="h-4 w-4" />
+            <span>Catat Custom Meal</span>
+          </Button>
+        </CardContent>
+      </Card>
 
       {error && (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-400 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+          <AlertCircle className="h-5 w-5 shrink-0 text-red-400" />
           <span>{error}</span>
         </div>
       )}
 
       {loading && (
-        <section className="panel p-8 text-center text-gray-400 text-sm">
-          Memuat data makro dan makanan...
-        </section>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-32 rounded-2xl" />
+          ))}
+        </div>
       )}
 
       {!loading && (
         <>
           {/* MAKRO PROGRESS CARDS */}
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Kalori */}
-            <div className="panel p-5 rounded-2xl bg-[#202324] border border-white/10">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                  <Flame className="w-4 h-4 text-amber-400" />
-                  Kalori
-                </span>
-                <span className="text-xs font-bold text-amber-400">{percentages.calories}%</span>
-              </div>
-              <div className="text-2xl font-bold text-white">
-                {consumed.calories}{" "}
-                <span className="text-xs font-normal text-gray-400">/ {targets.calories} kkal</span>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/5">
-                <div
-                  className="h-full rounded-full bg-amber-400 transition-all duration-300"
-                  style={{ width: `${Math.min(percentages.calories, 100)}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Protein */}
-            <div className="panel p-5 rounded-2xl bg-[#202324] border border-white/10">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                  <Dumbbell className="w-4 h-4 text-[#12E6DF]" />
-                  Protein
-                </span>
-                <span className="text-xs font-bold text-[#12E6DF]">{percentages.protein}%</span>
-              </div>
-              <div className="text-2xl font-bold text-white">
-                {consumed.protein}g{" "}
-                <span className="text-xs font-normal text-gray-400">/ {targets.protein}g</span>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/5">
-                <div
-                  className="h-full rounded-full bg-[#12E6DF] transition-all duration-300"
-                  style={{ width: `${Math.min(percentages.protein, 100)}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Karbohidrat */}
-            <div className="panel p-5 rounded-2xl bg-[#202324] border border-white/10">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                  <Wheat className="w-4 h-4 text-emerald-400" />
-                  Karbohidrat
-                </span>
-                <span className="text-xs font-bold text-emerald-400">{percentages.carbs}%</span>
-              </div>
-              <div className="text-2xl font-bold text-white">
-                {consumed.carbs}g{" "}
-                <span className="text-xs font-normal text-gray-400">/ {targets.carbs}g</span>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/5">
-                <div
-                  className="h-full rounded-full bg-emerald-400 transition-all duration-300"
-                  style={{ width: `${Math.min(percentages.carbs, 100)}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Lemak */}
-            <div className="panel p-5 rounded-2xl bg-[#202324] border border-white/10">
-              <div className="flex items-center justify-between text-gray-400 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                  <Droplet className="w-4 h-4 text-rose-400" />
-                  Lemak
-                </span>
-                <span className="text-xs font-bold text-rose-400">{percentages.fats}%</span>
-              </div>
-              <div className="text-2xl font-bold text-white">
-                {consumed.fats}g{" "}
-                <span className="text-xs font-normal text-gray-400">/ {targets.fats}g</span>
-              </div>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/5">
-                <div
-                  className="h-full rounded-full bg-rose-400 transition-all duration-300"
-                  style={{ width: `${Math.min(percentages.fats, 100)}%` }}
-                />
-              </div>
-            </div>
-          </section>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {macroCards.map((m) => {
+              const Icon = m.icon;
+              return (
+                <Card key={m.label}>
+                  <CardContent className="p-5">
+                    <div className="mb-2 flex items-center justify-between text-zinc-400">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider">
+                        <Icon className={`h-4 w-4 ${m.iconColor}`} />
+                        {m.label}
+                      </span>
+                      <span className={`font-mono text-xs font-bold ${m.iconColor}`}>
+                        {m.percent}%
+                      </span>
+                    </div>
+                    <div className="font-mono text-2xl font-extrabold text-white">
+                      {m.value}
+                      {m.unit === "g" ? "g" : ""}{" "}
+                      <span className="text-xs font-normal text-zinc-400">
+                        / {m.target} {m.unit}
+                      </span>
+                    </div>
+                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${m.barColor}`}
+                        style={{ width: `${Math.min(m.percent, 100)}%` }}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
 
           {/* MEAL PLAN ITEMS */}
-          <section className="panel p-6 rounded-2xl bg-[#202324] border border-white/10">
-            <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-              <Utensils className="w-5 h-5 text-[#12E6DF]" />
-              Jadwal Makan Terencana ({meal?.day || "Hari Ini"})
-            </h2>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#12E6DF]/12 text-[#12E6DF]">
+                  <Utensils className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <CardTitle>
+                    Jadwal Makan Terencana ({meal?.day || "Hari Ini"})
+                  </CardTitle>
+                  <CardDescription>
+                    Menu harian dari weekly plan aktif klien.
+                  </CardDescription>
+                </div>
+              </div>
+              <Badge variant="neutral">{planItems.length} menu</Badge>
+            </CardHeader>
 
-            {planItems.length === 0 ? (
-              <p className="text-xs text-gray-400 py-4">
-                Tidak ada rencana menu terjadwal untuk hari ini.
-              </p>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {planItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 rounded-xl bg-[#17191A] border border-white/10 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#12E6DF] bg-[#12E6DF]/10 px-2 py-0.5 rounded-full">
-                          {item.mealCategory}
-                        </span>
-                        {item.isCompleted ? (
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Selesai
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-gray-500">
-                            <Circle className="w-3.5 h-3.5" /> Belum
-                          </span>
+            <CardContent>
+              {planItems.length === 0 ? (
+                <EmptyState
+                  icon={Utensils}
+                  title="Belum Ada Menu Terjadwal"
+                  description="Tidak ada rencana menu terjadwal untuk hari ini."
+                />
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {planItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#131617] p-4"
+                    >
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <Badge variant="primary">{item.mealCategory}</Badge>
+                          {item.isCompleted ? (
+                            <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Selesai
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-[11px] font-semibold text-zinc-500">
+                              <Circle className="h-3.5 w-3.5" /> Belum
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-sm font-semibold text-white">
+                          {item.foodName}
+                        </h3>
+                        {item.portionDescription && (
+                          <p className="mt-0.5 text-xs text-zinc-400">
+                            {item.portionDescription}
+                          </p>
                         )}
                       </div>
-                      <h3 className="font-semibold text-sm text-white">{item.foodName}</h3>
-                      {item.portionDescription && (
-                        <p className="text-xs text-gray-400 mt-0.5">{item.portionDescription}</p>
-                      )}
-                    </div>
 
-                    <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap gap-2 text-[11px] text-gray-300">
-                      <span className="font-semibold text-amber-300">{item.calories} kkal</span>
-                      <span>•</span>
-                      <span>{item.protein || 0}g P</span>
-                      <span>•</span>
-                      <span>{item.carbs || 0}g K</span>
-                      <span>•</span>
-                      <span>{item.fats || 0}g L</span>
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.06] pt-3 font-mono text-[11px] text-zinc-300">
+                        <span className="font-semibold text-amber-300">
+                          {item.calories} kkal
+                        </span>
+                        <span>·</span>
+                        <span>{item.protein || 0}g P</span>
+                        <span>·</span>
+                        <span>{item.carbs || 0}g K</span>
+                        <span>·</span>
+                        <span>{item.fats || 0}g L</span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* CUSTOM MEALS LOGGED */}
-          <section className="panel p-6 rounded-2xl bg-[#202324] border border-white/10">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-amber-400" />
-                Catatan Makanan Kustom (Custom Meals)
-              </h2>
-              <span className="text-xs text-gray-400">
-                {customMeals.length} item tercatat
-              </span>
-            </div>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/12 text-amber-400">
+                  <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <div>
+                  <CardTitle>Catatan Makanan Kustom</CardTitle>
+                  <CardDescription>
+                    Makanan tambahan atau substitusi yang dicatat di luar menu terencana.
+                  </CardDescription>
+                </div>
+              </div>
+              <Badge variant="neutral">{customMeals.length} item</Badge>
+            </CardHeader>
 
-            {customMeals.length === 0 ? (
-              <div className="text-center py-8 rounded-xl bg-[#17191A] border border-dashed border-white/10">
-                <p className="text-xs text-gray-400 mb-2">
-                  Belum ada makanan kustom yang dicatat untuk hari ini.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}
-                  className="button button-secondary text-xs"
-                >
-                  + Tambah Makanan Kustom
-                </button>
-              </div>
-            ) : (
-              <div className="table-wrapper">
-                <table className="data-table text-xs">
-                  <thead>
-                    <tr>
-                      <th>Kategori</th>
-                      <th>Nama Makanan</th>
-                      <th>Porsi</th>
-                      <th>Kalori</th>
-                      <th>Protein</th>
-                      <th>Karbo</th>
-                      <th>Lemak</th>
-                      <th>Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {customMeals.map((cm) => (
-                      <tr key={cm.id}>
-                        <td>
-                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-gray-300">
-                            {cm.mealCategory}
-                          </span>
-                        </td>
-                        <td className="font-semibold text-white">{cm.foodName}</td>
-                        <td className="text-gray-400">{cm.portionDescription || "-"}</td>
-                        <td className="font-semibold text-amber-300">{cm.calories} kkal</td>
-                        <td>{cm.protein}g</td>
-                        <td>{cm.carbs}g</td>
-                        <td>{cm.fats}g</td>
-                        <td>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCustomMeal(cm.id)}
-                            className="text-red-400 hover:text-red-300 p-1"
-                            title="Hapus makanan kustom"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
+            <CardContent>
+              {customMeals.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/[0.1] bg-[#131617] py-8 text-center">
+                  <p className="mb-3 text-xs text-zinc-400">
+                    Belum ada makanan kustom yang dicatat untuk hari ini.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span>Tambah Makanan Kustom</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-zinc-500">
+                        <th className="pb-2.5 pr-4 font-semibold">Kategori</th>
+                        <th className="pb-2.5 pr-4 font-semibold">
+                          Nama Makanan
+                        </th>
+                        <th className="pb-2.5 pr-4 font-semibold">Porsi</th>
+                        <th className="pb-2.5 pr-4 font-semibold">Kalori</th>
+                        <th className="pb-2.5 pr-4 font-semibold">Protein</th>
+                        <th className="pb-2.5 pr-4 font-semibold">Karbo</th>
+                        <th className="pb-2.5 pr-4 font-semibold">Lemak</th>
+                        <th className="pb-2.5 font-semibold">Aksi</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06]">
+                      {customMeals.map((cm) => (
+                        <tr key={cm.id} className="hover:bg-white/[0.02]">
+                          <td className="py-3 pr-4">
+                            <Badge variant="neutral">{cm.mealCategory}</Badge>
+                          </td>
+                          <td className="py-3 pr-4 font-semibold text-white">
+                            {cm.foodName}
+                            {cm.isSubstitute && (
+                              <Badge variant="warning" className="ml-2">
+                                Pengganti
+                              </Badge>
+                            )}
+                          </td>
+                          <td className="py-3 pr-4 text-zinc-400">
+                            {cm.portionDescription || "-"}
+                          </td>
+                          <td className="py-3 pr-4 font-mono font-semibold text-amber-300">
+                            {cm.calories} kkal
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-zinc-300">
+                            {cm.protein}g
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-zinc-300">
+                            {cm.carbs}g
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-zinc-300">
+                            {cm.fats}g
+                          </td>
+                          <td className="py-3">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteCustomMeal(cm.id)}
+                              className="rounded-lg p-1.5 text-red-400 transition hover:bg-red-500/10 hover:text-red-300 cursor-pointer"
+                              title="Hapus makanan kustom"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </>
       )}
 
@@ -412,29 +484,32 @@ export default function NutritionClientView({ clients = [] }) {
         open={Boolean(pendingDeleteId)}
         onClose={() => !deleting && setPendingDeleteId(null)}
         title="Hapus Makanan Kustom?"
-        icon={<Trash2 className="w-5 h-5 text-red-400" />}
+        icon={<Trash2 className="h-5 w-5 text-red-400" />}
         maxWidth="max-w-sm"
       >
-        <p className="mt-4 text-sm text-gray-300">
-          Catatan makanan kustom ini akan dihapus dari ringkasan nutrisi harian klien.
+        <p className="mt-3 text-sm text-zinc-300">
+          Catatan makanan kustom ini akan dihapus dari ringkasan nutrisi harian
+          klien.
         </p>
         <div className="mt-6 flex justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             disabled={deleting}
             onClick={() => setPendingDeleteId(null)}
-            className="button button-secondary text-xs"
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            disabled={deleting}
+            variant="danger"
+            size="sm"
+            loading={deleting}
             onClick={confirmDeleteCustomMeal}
-            className="button text-xs bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500/30"
           >
             {deleting ? "Menghapus..." : "Ya, Hapus"}
-          </button>
+          </Button>
         </div>
       </Dialog>
 
@@ -443,142 +518,130 @@ export default function NutritionClientView({ clients = [] }) {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title="Catat Makanan Kustom"
-        icon={<PlusCircle className="w-5 h-5 text-[#12E6DF]" />}
+        icon={<PlusCircle className="h-5 w-5 text-[#12E6DF]" />}
       >
-            {formError && (
-              <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">
-                {formError}
-              </div>
-            )}
+        {formError && (
+          <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+            {formError}
+          </div>
+        )}
 
-            <form onSubmit={handleAddCustomMeal} className="mt-4 space-y-3">
-              <div>
-                <label htmlFor="cm-category" className="block text-xs font-semibold text-gray-300 mb-1">
-                  Kategori Waktu Makan
-                </label>
-                <select
-                  id="cm-category"
-                  value={formCategory}
-                  onChange={(e) => setFormCategory(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-                >
-                  <option value="BREAKFAST">Sarapan</option>
-                  <option value="LUNCH">Makan Siang</option>
-                  <option value="DINNER">Makan Malam</option>
-                  <option value="SNACK">Camilan</option>
-                </select>
-              </div>
+        <form onSubmit={handleAddCustomMeal} className="mt-4 space-y-3.5">
+          <div>
+            <Label htmlFor="cm-category">Kategori Waktu Makan</Label>
+            <Select
+              id="cm-category"
+              value={formCategory}
+              onChange={(e) => setFormCategory(e.target.value)}
+            >
+              <option value="BREAKFAST">Sarapan</option>
+              <option value="LUNCH">Makan Siang</option>
+              <option value="DINNER">Makan Malam</option>
+              <option value="SNACK">Camilan</option>
+            </Select>
+          </div>
 
-              <div>
-                <label htmlFor="cm-food-name" className="block text-xs font-semibold text-gray-300 mb-1">
-                  Nama Makanan
-                </label>
-                <input
-                  id="cm-food-name"
-                  type="text"
-                  value={formFoodName}
-                  onChange={(e) => setFormFoodName(e.target.value)}
-                  placeholder="Misal: Dada Ayam Panggang, Nasi Goreng"
-                  required
-                  className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-                />
-              </div>
+          <div>
+            <Label htmlFor="cm-food-name">Nama Makanan</Label>
+            <Input
+              id="cm-food-name"
+              type="text"
+              value={formFoodName}
+              onChange={(e) => setFormFoodName(e.target.value)}
+              placeholder="Misal: Dada Ayam Panggang, Nasi Goreng"
+              required
+            />
+          </div>
 
-              <div>
-                <label htmlFor="cm-portion" className="block text-xs font-semibold text-gray-300 mb-1">
-                  Deskripsi Porsi (Opsional)
-                </label>
-                <input
-                  id="cm-portion"
-                  type="text"
-                  value={formPortion}
-                  onChange={(e) => setFormPortion(e.target.value)}
-                  placeholder="Misal: 150 gram, 1 mangkuk"
-                  className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-                />
-              </div>
+          <div>
+            <Label htmlFor="cm-portion">Deskripsi Porsi (Opsional)</Label>
+            <Input
+              id="cm-portion"
+              type="text"
+              value={formPortion}
+              onChange={(e) => setFormPortion(e.target.value)}
+              placeholder="Misal: 150 gram, 1 mangkuk"
+            />
+          </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label htmlFor="cm-calories" className="block text-[11px] font-semibold text-amber-300 mb-1">
-                    Kalori (kkal)
-                  </label>
-                  <input
-                    id="cm-calories"
-                    type="number"
-                    min="0"
-                    value={formCalories}
-                    onChange={(e) => setFormCalories(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-                  />
-                </div>
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <Label htmlFor="cm-calories" className="text-amber-300">
+                Kalori (kkal)
+              </Label>
+              <Input
+                id="cm-calories"
+                type="number"
+                min="0"
+                value={formCalories}
+                onChange={(e) => setFormCalories(e.target.value)}
+                required
+              />
+            </div>
 
-                <div>
-                  <label htmlFor="cm-protein" className="block text-[11px] font-semibold text-[#12E6DF] mb-1">
-                    Protein (gram)
-                  </label>
-                  <input
-                    id="cm-protein"
-                    type="number"
-                    min="0"
-                    value={formProtein}
-                    onChange={(e) => setFormProtein(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-[#12E6DF] focus:outline-none"
-                  />
-                </div>
+            <div>
+              <Label htmlFor="cm-protein" className="text-[#12E6DF]">
+                Protein (gram)
+              </Label>
+              <Input
+                id="cm-protein"
+                type="number"
+                min="0"
+                value={formProtein}
+                onChange={(e) => setFormProtein(e.target.value)}
+                required
+              />
+            </div>
 
-                <div>
-                  <label htmlFor="cm-carbs" className="block text-[11px] font-semibold text-emerald-300 mb-1">
-                    Karbohidrat (gram)
-                  </label>
-                  <input
-                    id="cm-carbs"
-                    type="number"
-                    min="0"
-                    value={formCarbs}
-                    onChange={(e) => setFormCarbs(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
-                  />
-                </div>
+            <div>
+              <Label htmlFor="cm-carbs" className="text-emerald-300">
+                Karbohidrat (gram)
+              </Label>
+              <Input
+                id="cm-carbs"
+                type="number"
+                min="0"
+                value={formCarbs}
+                onChange={(e) => setFormCarbs(e.target.value)}
+                required
+              />
+            </div>
 
-                <div>
-                  <label htmlFor="cm-fats" className="block text-[11px] font-semibold text-rose-300 mb-1">
-                    Lemak (gram)
-                  </label>
-                  <input
-                    id="cm-fats"
-                    type="number"
-                    min="0"
-                    value={formFats}
-                    onChange={(e) => setFormFats(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-white/10 bg-[#17191A] px-3 py-2 text-sm text-white focus:border-rose-400 focus:outline-none"
-                  />
-                </div>
-              </div>
+            <div>
+              <Label htmlFor="cm-fats" className="text-rose-300">
+                Lemak (gram)
+              </Label>
+              <Input
+                id="cm-fats"
+                type="number"
+                min="0"
+                value={formFats}
+                onChange={(e) => setFormFats(e.target.value)}
+                required
+              />
+            </div>
+          </div>
 
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="button button-secondary text-xs"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={formSubmitting}
-                  className="button button-primary text-xs"
-                >
-                  {formSubmitting ? "Menyimpan..." : "Simpan Makanan"}
-                </button>
-              </div>
-            </form>
+          <div className="flex justify-end gap-2 pt-3">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              loading={formSubmitting}
+            >
+              {formSubmitting ? "Menyimpan..." : "Simpan Makanan"}
+            </Button>
+          </div>
+        </form>
       </Dialog>
     </div>
   );
 }
-
