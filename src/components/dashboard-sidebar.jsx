@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LineChart,
   LogOut,
+  Salad,
   Settings,
   Sparkles,
   UserRound,
@@ -27,6 +28,7 @@ const navigation = [
   { href: "/client-progress", label: "Progres Klien", Icon: LineChart },
   { href: "/analytics", label: "Analitik", Icon: BarChart3 },
   { href: "/workout-library", label: "Katalog Latihan", Icon: Dumbbell },
+  { href: "/food-library", label: "Katalog Makanan", Icon: Salad },
   { href: "/ai-plan-reviewer", label: "Review Plan AI", Icon: Sparkles },
   { href: "/settings", label: "Pengaturan & Profil", Icon: Settings },
 ];

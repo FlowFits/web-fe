@@ -21,5 +21,6 @@ export const config = {
     "/settings/:path*",
     "/users/:path*",
     "/workout-library/:path*",
+    "/food-library/:path*",
   ],
 };
