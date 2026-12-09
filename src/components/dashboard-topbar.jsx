@@ -128,9 +128,9 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
           aria-label="Buka navigasi"
           aria-expanded={menuOpen}
           onClick={onMenuToggle}
-          className="icon-button shrink-0 md:hidden"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] text-zinc-400 transition hover:bg-white/[0.05] hover:text-white cursor-pointer md:hidden"
         >
-          <Menu className="icon" />
+          <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
 
         <form className="search-box min-w-0 flex-1 max-w-sm" onSubmit={handleSearchSubmit} role="search">
