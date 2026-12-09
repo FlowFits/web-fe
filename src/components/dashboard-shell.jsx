@@ -26,7 +26,7 @@ export function DashboardShell({ children, initialUser = null }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[264px] shrink-0 overflow-y-auto border-r border-white/[0.08] bg-[#141718] p-5 transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-[264px] shrink-0 overflow-y-auto border-r border-white/[0.08] bg-[#141718] p-5 transition-transform duration-200 md:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -36,7 +36,7 @@ export function DashboardShell({ children, initialUser = null }) {
         />
       </aside>
 
-      <section className="relative z-10 flex min-w-0 flex-1 flex-col">
+      <section className="relative z-10 flex min-w-0 flex-1 flex-col md:pl-[264px]">
         <DashboardTopbar
           menuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen((open) => !open)}
