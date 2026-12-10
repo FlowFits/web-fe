@@ -224,6 +224,11 @@ export default function Home() {
 
           {/* Contoh tampilan aplikasi di ponsel dan web. */}
           <div className="relative mx-auto w-full max-w-[560px]">
+            {/* Sorotan tipis supaya gambar tidak menyatu dengan latar gelap. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-2xl shadow-[0_0_80px_12px_rgba(18,230,223,0.14)]"
+            />
             <Image
               src="/hero-app-mockup.png"
               alt="Aplikasi FlowFits di ponsel dan dashboard web untuk memantau progres"
@@ -231,11 +236,8 @@ export default function Home() {
               height={1027}
               priority
               sizes="(min-width: 1024px) 560px, 100vw"
-              className="h-auto w-full"
+              className="relative h-auto w-full"
             />
-            <p className="mt-3 text-center text-xs text-zinc-400">
-              Contoh tampilan aplikasi, bukan data pengguna.
-            </p>
           </div>
         </div>
       </section>
