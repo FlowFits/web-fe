@@ -5,12 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
 import {
   BarChart3,
+  ClipboardCheck,
   Dumbbell,
   LayoutDashboard,
   LineChart,
   LogOut,
   Settings,
-  Sparkles,
   UserRound,
   Users,
   Utensils,
@@ -23,12 +23,12 @@ const navigation = [
   { href: "/dashboard", label: "Ringkasan", Icon: LayoutDashboard },
   { href: "/clients", label: "Klien", Icon: Users },
   { href: "/users", label: "Pengguna", Icon: UserRound, adminOnly: true },
-  { href: "/nutrition-plans", label: "Nutrisi & Makro", Icon: Utensils },
-  { href: "/client-progress", label: "Progres Klien", Icon: LineChart },
+  { href: "/nutrition-plans", label: "Nutrisi dan makro", Icon: Utensils },
+  { href: "/client-progress", label: "Progres klien", Icon: LineChart },
   { href: "/analytics", label: "Analitik", Icon: BarChart3 },
-  { href: "/workout-library", label: "Katalog Latihan", Icon: Dumbbell },
-  { href: "/ai-plan-reviewer", label: "Review Plan AI", Icon: Sparkles },
-  { href: "/settings", label: "Pengaturan & Profil", Icon: Settings },
+  { href: "/workout-library", label: "Katalog latihan", Icon: Dumbbell },
+  { href: "/ai-plan-reviewer", label: "Tinjau program AI", Icon: ClipboardCheck },
+  { href: "/settings", label: "Pengaturan", Icon: Settings },
 ];
 
 export function DashboardSidebar({ onNavigate, initialUser = null }) {
@@ -61,8 +61,8 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
         <Brand />
       </div>
 
-      <p className="mb-2.5 mt-7 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-        {isAdmin ? "Admin Studio" : "Trainer Workspace"}
+      <p className="mb-2.5 mt-7 px-3 text-xs font-semibold text-zinc-400">
+        {isAdmin ? "Admin studio" : "Ruang kerja trainer"}
       </p>
 
       <nav className="space-y-1 flex-1" aria-label="Navigasi utama">
@@ -85,7 +85,7 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
               <Icon
                 className={cn(
                   "h-4 w-4 shrink-0 transition-colors",
-                  isActive ? "text-[#12E6DF]" : "text-zinc-500 group-hover:text-zinc-200"
+                  isActive ? "text-[#12E6DF]" : "text-zinc-400 group-hover:text-zinc-200"
                 )}
                 aria-hidden="true"
               />

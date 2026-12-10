@@ -94,7 +94,7 @@ export default function RegisterForm() {
   }
 
   const inputClass =
-    "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
+    "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-400 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit} noValidate>
@@ -109,9 +109,9 @@ export default function RegisterForm() {
       )}
 
       <div>
-        <Label htmlFor="reg-name">Nama Lengkap</Label>
+        <Label htmlFor="reg-name">Nama lengkap</Label>
         <div className="relative">
-          <UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <UserRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reg-name"
             type="text"
@@ -127,7 +127,7 @@ export default function RegisterForm() {
       <div>
         <Label htmlFor="reg-email">Email</Label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reg-email"
             type="email"
@@ -141,9 +141,9 @@ export default function RegisterForm() {
       </div>
 
       <div>
-        <Label htmlFor="reg-password">Kata Sandi</Label>
+        <Label htmlFor="reg-password">Kata sandi</Label>
         <div className="relative">
-          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reg-password"
             type={showPassword ? "text" : "password"}
@@ -183,7 +183,7 @@ export default function RegisterForm() {
               />
             ))}
           </div>
-          <span className="text-[11px] font-medium text-zinc-400">
+          <span className="text-xs font-medium text-zinc-400">
             {strength.label}
           </span>
         </div>
@@ -191,21 +191,24 @@ export default function RegisterForm() {
 
       <div>
         <Label htmlFor="register-trainer-code">
-          Kode Akses Trainer (Jika Diminta Studio)
+          Kode akses trainer (opsional)
         </Label>
         <div className="relative">
-          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="register-trainer-code"
             name="trainerCode"
             type="text"
-            placeholder="Masukkan kode akses dari admin/studio"
+            placeholder="Kode dari admin studio (boleh kosong)"
             value={trainerCode}
             onChange={(e) => setTrainerCode(e.target.value)}
             autoComplete="off"
             className={inputClass}
           />
         </div>
+        <p className="mt-1.5 text-xs text-zinc-400">
+          Hanya diisi jika studio atau admin FlowFits memberikan kode.
+        </p>
       </div>
 
       <label className="flex cursor-pointer items-start gap-2.5 select-none pt-1 text-xs leading-relaxed text-zinc-300">
@@ -214,10 +217,10 @@ export default function RegisterForm() {
           checked={agreedToTerms}
           onChange={(e) => setAgreedToTerms(e.target.checked)}
           required
-          className="sr-only"
+          className="peer sr-only"
         />
         <span
-          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#12E6DF] ${
             agreedToTerms
               ? "border-[#12E6DF] bg-[#12E6DF] text-[#0A1011]"
               : "border-white/20 bg-[#121516]"
@@ -235,7 +238,7 @@ export default function RegisterForm() {
             }}
             className="font-semibold text-[#12E6DF] hover:underline cursor-pointer"
           >
-            Ketentuan Layanan
+            Ketentuan layanan
           </button>{" "}
           dan{" "}
           <button
@@ -246,14 +249,14 @@ export default function RegisterForm() {
             }}
             className="font-semibold text-[#12E6DF] hover:underline cursor-pointer"
           >
-            Kebijakan Privasi
+            Kebijakan privasi
           </button>{" "}
           FlowFits.
         </span>
       </label>
 
       <Button type="submit" size="lg" className="w-full mt-2" loading={loading}>
-        <span>{loading ? "Memproses..." : "Buat Akun & Mulai"}</span>
+        <span>{loading ? "Memproses..." : "Buat akun"}</span>
         {!loading && <ArrowRight className="h-4 w-4" />}
       </Button>
 
@@ -262,13 +265,13 @@ export default function RegisterForm() {
         onClose={() => setLegalDialog(null)}
         title={
           legalDialog === "terms"
-            ? "Ketentuan Layanan FlowFits"
-            : "Kebijakan Privasi FlowFits"
+            ? "Ketentuan layanan FlowFits"
+            : "Kebijakan privasi FlowFits"
         }
       >
         <p className="text-sm leading-relaxed text-zinc-300">
           {legalDialog === "terms"
-            ? "Dengan mendaftar sebagai Personal Trainer di FlowFits, Anda bertanggung jawab meninjau setiap rekomendasi program latihan dan nutrisi AI sebelum dipublikasikan kepada klien binaan Anda. Rekomendasi AI bersifat pendukung dan tidak menggantikan saran medis profesional."
+            ? "Dengan mendaftar sebagai personal trainer di FlowFits, Anda bertanggung jawab meninjau setiap rekomendasi program latihan dan nutrisi AI sebelum dipublikasikan kepada klien binaan Anda. Rekomendasi AI bersifat pendukung dan tidak menggantikan saran medis profesional."
             : "FlowFits menyimpan data akun, profil kesehatan, dan log aktivitas hanya untuk menyusun program latihan, pemantauan progres, dan komunikasi antara trainer dan klien yang terhubung. Data klien hanya dapat diakses oleh klien terkait dan trainer yang terhubung."}
         </p>
         <div className="mt-5 flex justify-end">

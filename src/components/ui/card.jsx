@@ -11,12 +11,12 @@ const accentMap = {
 
 const variantMap = {
   default: "bg-[#181B1D] border border-white/[0.08]",
-  elevated: "bg-[#1E2224] border border-white/[0.1] shadow-[0_12px_32px_rgba(0,0,0,0.35)]",
-  glass: "bg-[#181B1D]/80 backdrop-blur-md border border-white/[0.08]",
+  elevated: "bg-[#1E2224] border border-white/[0.1]",
+  glass: "bg-[#181B1D] border border-white/[0.08]",
   interactive:
-    "bg-[#181B1D] border border-white/[0.08] transition-all duration-200 hover:border-[#12E6DF]/35 hover:bg-[#1C2022] hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]",
+    "bg-[#181B1D] border border-white/[0.08] transition-colors duration-200 hover:border-[#12E6DF]/35 hover:bg-[#1C2022]",
   glow:
-    "bg-gradient-to-br from-[#181D1E] via-[#181B1D] to-[#131718] border border-[#12E6DF]/25 shadow-[0_0_32px_rgba(18,230,223,0.08)]",
+    "bg-gradient-to-br from-[#181D1E] via-[#181B1D] to-[#131718] border border-[#12E6DF]/25",
 };
 
 export function Card({

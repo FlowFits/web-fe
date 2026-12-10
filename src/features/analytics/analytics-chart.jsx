@@ -46,11 +46,11 @@ export function ComplianceStatusBadge({ status = "red", value = 0 }) {
   const styles =
     STATUS_STYLES[String(status).toLowerCase()] ?? STATUS_STYLES.red;
   const label =
-    status === "green" ? "On Track" : status === "yellow" ? "Perlu Pantau" : "Berisiko";
+    status === "green" ? "Sesuai target" : status === "yellow" ? "Perlu dipantau" : "Berisiko";
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${styles}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${styles}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {label} · <span className="font-mono tabular-nums">{Number(value) || 0}%</span>
@@ -62,13 +62,13 @@ function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   const item = payload[0]?.payload;
   return (
-    <div className="rounded-xl border border-white/12 bg-[#141718]/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md">
+    <div className="rounded-xl border border-white/12 bg-[#141718]/95 px-3.5 py-2.5 shadow-xl">
       <p className="text-xs font-semibold text-white">{item?.fullName || label}</p>
       <p className="mt-1 font-mono text-sm font-bold text-[#12E6DF] tabular-nums">
         {item?.completionRate ?? 0}% kepatuhan
       </p>
       {item?.avgSteps != null && (
-        <p className="mt-0.5 text-[11px] text-zinc-400">
+        <p className="mt-0.5 text-xs text-zinc-400">
           Rata-rata {Number(item.avgSteps).toLocaleString("id-ID")} langkah/hari
         </p>
       )}

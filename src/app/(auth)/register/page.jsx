@@ -7,12 +7,12 @@ export const metadata = { title: "Daftar | FlowFits" };
 export default function RegisterPage() {
   return (
     <section className="w-full max-w-[480px]">
-      <Card variant="glow" className="p-7 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          BUAT AKUN TRAINER
+      <Card className="p-7 sm:p-8">
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Buat akun trainer
         </p>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
-          Mulai Kelola Klien Anda
+          Mulai kelola klien Anda
         </h1>
         <p className="mt-1.5 text-sm text-zinc-400">
           Halaman ini khusus untuk personal trainer. Akun klien dibuat langsung
@@ -30,10 +30,10 @@ export default function RegisterPage() {
               href="/login"
               className="font-semibold text-[#12E6DF] hover:underline"
             >
-              Masuk ke Portal Trainer
+              Masuk ke portal trainer
             </Link>
           </p>
-          <p className="text-zinc-500">
+          <p className="text-zinc-400">
             Anda seorang klien?{" "}
             <Link
               href="/get-started"

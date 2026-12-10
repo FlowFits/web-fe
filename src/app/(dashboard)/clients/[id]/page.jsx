@@ -4,9 +4,9 @@ import {
   Activity,
   ArrowLeft,
   CalendarDays,
+  ClipboardCheck,
   Footprints,
   HeartPulse,
-  Sparkles,
   Target,
   UserRound,
   Weight,
@@ -24,6 +24,14 @@ import {
 } from "../../../../components/ui";
 import { EmptyState } from "../../../../components/empty-state";
 import { ProgressAreaChart } from "../../client-progress/progress-charts";
+
+const planStatusLabel = {
+  DRAFT: "Draf",
+  APPROVED: "Disetujui",
+  ACTIVE: "Aktif",
+  PUBLISHED: "Terbit",
+  LOCKED: "Terkunci",
+};
 
 function formatDate(value) {
   if (!value) return "-";
@@ -135,7 +143,7 @@ export default async function ClientDetailPage({ params }) {
     SUNDAY: "Minggu",
   };
 
-  const fullName = client?.fullName || client?.full_name || "Detail Klien";
+  const fullName = client?.fullName || client?.full_name || "Detail klien";
   const weightHistory = normalizeHistory(stats?.weightHistory, [
     "logged_weight",
     "loggedWeight",
@@ -163,7 +171,7 @@ export default async function ClientDetailPage({ params }) {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400 transition hover:text-[#12E6DF]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kembali ke Daftar Klien</span>
+            <span>Kembali ke daftar klien</span>
           </Link>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             {fullName}
@@ -171,7 +179,7 @@ export default async function ClientDetailPage({ params }) {
           <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-zinc-400">
             <span>{client?.email || "-"}</span>
             <span>·</span>
-            <Badge variant="primary">{client?.role || "CLIENT"}</Badge>
+            <Badge variant="primary">{client?.role === "ADMIN" ? "Admin" : client?.role === "TRAINER" ? "Trainer" : "Klien"}</Badge>
             <span>·</span>
             <span>Bergabung {formatDate(client?.created_at ?? client?.createdAt)}</span>
           </div>
@@ -183,14 +191,14 @@ export default async function ClientDetailPage({ params }) {
             className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#181B1D] px-4 py-2.5 text-xs font-semibold text-white transition hover:border-[#12E6DF]/40 hover:text-[#12E6DF]"
           >
             <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Lihat Progres Lengkap</span>
+            <span>Lihat progres lengkap</span>
           </Link>
           <Link
             href="/ai-plan-reviewer"
             className="inline-flex items-center gap-2 rounded-xl bg-[#12E6DF] px-4 py-2.5 text-xs font-semibold text-[#0A1011] transition hover:bg-[#52EFEA]"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Kelola Plan AI</span>
+            <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kelola program AI</span>
           </Link>
         </div>
       </div>
@@ -198,7 +206,7 @@ export default async function ClientDetailPage({ params }) {
       {/* 30-Day Stats KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Hari Tercatat (30h)"
+          label="Hari tercatat (30 hari)"
           value={formatNum(stats?.daysTracked ?? 0)}
           subtext="Total log harian masuk"
           icon={CalendarDays}
@@ -206,14 +214,14 @@ export default async function ClientDetailPage({ params }) {
           accent="primary"
         />
         <StatCard
-          label="Rata-rata Langkah"
+          label="Rata-rata langkah"
           value={formatNum(stats?.avgSteps ?? 0)}
           subtext="Langkah per hari tercatat"
           icon={Footprints}
           tone="info"
         />
         <StatCard
-          label="Berat Saat Ini"
+          label="Berat saat ini"
           value={weightKg ? `${formatNum(weightKg, 1)} kg` : "-"}
           subtext={targetWeightKg ? `Target ${formatNum(targetWeightKg, 1)} kg` : "Belum ada target"}
           icon={Weight}
@@ -236,7 +244,7 @@ export default async function ClientDetailPage({ params }) {
               <UserRound className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Profil Kesehatan &amp; Target</CardTitle>
+              <CardTitle>Profil kesehatan dan target</CardTitle>
               <CardDescription>
                 Data personalisasi yang digunakan untuk menyusun program latihan dan nutrisi.
               </CardDescription>
@@ -249,27 +257,27 @@ export default async function ClientDetailPage({ params }) {
           ) : !hp ? (
             <EmptyState
               icon={Target}
-              title="Profil Kesehatan Belum Dilengkapi"
+              title="Profil kesehatan belum lengkap"
               description="Klien belum mengisi data personalisasi kesehatan di aplikasi mobile."
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { label: "Tujuan Utama", value: hp.fitness_goal ?? hp.fitnessGoal ?? "-" },
-                { label: "Tingkat Aktivitas", value: hp.activity_level ?? hp.activityLevel ?? "-" },
-                { label: "Jenis Kelamin", value: hp.gender ?? "-" },
+                { label: "Tujuan utama", value: hp.fitness_goal ?? hp.fitnessGoal ?? "-" },
+                { label: "Tingkat aktivitas", value: hp.activity_level ?? hp.activityLevel ?? "-" },
+                { label: "Jenis kelamin", value: hp.gender ?? "-" },
                 { label: "Usia", value: hp.age ? `${hp.age} tahun` : "-" },
-                { label: "Tinggi Badan", value: heightCm ? `${formatNum(heightCm)} cm` : "-" },
-                { label: "Berat Awal", value: weightKg ? `${formatNum(weightKg, 1)} kg` : "-" },
-                { label: "Target Kalori", value: hp.daily_calorie_target ?? hp.dailyCalorieTarget ? `${formatNum(hp.daily_calorie_target ?? hp.dailyCalorieTarget)} kcal` : "-" },
-                { label: "Riwayat Cedera", value: formatList(hp.injuries) },
-                { label: "Alergi Makanan", value: formatList(hp.allergies) },
+                { label: "Tinggi badan", value: heightCm ? `${formatNum(heightCm)} cm` : "-" },
+                { label: "Berat awal", value: weightKg ? `${formatNum(weightKg, 1)} kg` : "-" },
+                { label: "Target kalori", value: hp.daily_calorie_target ?? hp.dailyCalorieTarget ? `${formatNum(hp.daily_calorie_target ?? hp.dailyCalorieTarget)} kcal` : "-" },
+                { label: "Riwayat cedera", value: formatList(hp.injuries) },
+                { label: "Alergi makanan", value: formatList(hp.allergies) },
               ].map((item) => (
                 <div
                   key={item.label}
                   className="rounded-xl border border-white/[0.07] bg-[#131617] p-3.5"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-xs font-semibold text-zinc-400">
                     {item.label}
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-white">
@@ -290,7 +298,7 @@ export default async function ClientDetailPage({ params }) {
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Jadwal Latihan</CardTitle>
+              <CardTitle>Jadwal latihan</CardTitle>
               <CardDescription>
                 Hari latihan dan istirahat mingguan yang dipilih klien.
               </CardDescription>
@@ -316,7 +324,7 @@ export default async function ClientDetailPage({ params }) {
                     }`}
                   >
                     {label}
-                    {isWorkout ? " · Latihan" : " · Rest"}
+                    {isWorkout ? " · Latihan" : " · Istirahat"}
                   </span>
                 );
               })}
@@ -335,7 +343,7 @@ export default async function ClientDetailPage({ params }) {
       {/* Progress Charts */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <ProgressAreaChart
-          title="Tren Berat Badan"
+          title="Tren berat badan"
           description="Perubahan berat badan 30 hari terakhir."
           data={weightHistory}
           color="#12E6DF"
@@ -344,7 +352,7 @@ export default async function ClientDetailPage({ params }) {
           gradientId="clientWeightGrad"
         />
         <ProgressAreaChart
-          title="Aktivitas Langkah"
+          title="Aktivitas langkah"
           description="Langkah harian klien 30 hari terakhir."
           data={stepHistory}
           color="#568FEB"
@@ -358,7 +366,7 @@ export default async function ClientDetailPage({ params }) {
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Riwayat Program Mingguan</CardTitle>
+            <CardTitle>Riwayat program mingguan</CardTitle>
             <CardDescription>
               Daftar program mingguan yang dibuat untuk klien ini.
             </CardDescription>
@@ -370,9 +378,16 @@ export default async function ClientDetailPage({ params }) {
             <p className="text-sm text-red-300">{plansResult.error}</p>
           ) : weeklyPlans.length === 0 ? (
             <EmptyState
-              icon={Sparkles}
-              title="Belum Ada Program Mingguan"
-              description="Buat program AI mingguan melalui menu Review Plan AI."
+              title="Belum ada program mingguan"
+              description="Buat program AI mingguan melalui menu Tinjau program AI."
+              action={
+                <Link
+                  href="/ai-plan-reviewer"
+                  className="inline-flex items-center rounded-lg bg-[#12E6DF] px-4 py-2 text-xs font-semibold text-[#0A1011] hover:bg-[#52EFEA]"
+                >
+                  Buat program AI
+                </Link>
+              }
             />
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -403,7 +418,9 @@ export default async function ClientDetailPage({ params }) {
                         </p>
                       )}
                     </div>
-                    <Badge variant={badgeVariant}>{status}</Badge>
+                    <Badge variant={badgeVariant}>
+                      {planStatusLabel[status] ?? status}
+                    </Badge>
                   </div>
                 );
               })}

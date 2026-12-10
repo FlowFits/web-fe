@@ -7,7 +7,7 @@ export function Dialog({ open, onClose, title, subtitle, children, maxWidth = "m
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/75 data-[state=open]:animate-in data-[state=closed]:animate-out" />
         <DialogPrimitive.Content
           className={`fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] ${maxWidth} max-h-[88vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-white/12 bg-[#181B1D] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] focus:outline-none`}
         >

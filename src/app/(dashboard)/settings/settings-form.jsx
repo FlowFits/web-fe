@@ -94,7 +94,7 @@ export default function SettingsForm({ initialUser = null }) {
           Silakan masuk kembali untuk mengakses pengaturan profil.
         </p>
         <div className="mt-5">
-          <Button onClick={() => router.replace("/login")}>Ke Halaman Masuk</Button>
+          <Button onClick={() => router.replace("/login")}>Ke halaman masuk</Button>
         </div>
       </Card>
     );
@@ -109,7 +109,7 @@ export default function SettingsForm({ initialUser = null }) {
               <UserCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Informasi Profil</CardTitle>
+              <CardTitle>Informasi profil</CardTitle>
               <CardDescription>
                 Perbarui nama tampilan dan tautan foto profil Anda.
               </CardDescription>
@@ -121,7 +121,7 @@ export default function SettingsForm({ initialUser = null }) {
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <Label htmlFor="fullName">Nama Lengkap</Label>
+              <Label htmlFor="fullName">Nama lengkap</Label>
               <Input
                 id="fullName"
                 type="text"
@@ -133,7 +133,7 @@ export default function SettingsForm({ initialUser = null }) {
             </div>
 
             <div>
-              <Label htmlFor="email">Email Akun</Label>
+              <Label htmlFor="email">Email akun</Label>
               <Input
                 id="email"
                 type="email"
@@ -143,7 +143,7 @@ export default function SettingsForm({ initialUser = null }) {
             </div>
 
             <div>
-              <Label htmlFor="avatarUrl">URL Foto Profil (Opsional)</Label>
+              <Label htmlFor="avatarUrl">URL foto profil (opsional)</Label>
               <Input
                 id="avatarUrl"
                 type="url"
@@ -156,7 +156,7 @@ export default function SettingsForm({ initialUser = null }) {
             <div className="pt-2">
               <Button type="submit" loading={saving}>
                 <Save className="h-4 w-4" aria-hidden="true" />
-                <span>Simpan Perubahan</span>
+                <span>Simpan perubahan</span>
               </Button>
             </div>
           </form>
@@ -170,7 +170,7 @@ export default function SettingsForm({ initialUser = null }) {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Keamanan &amp; Sesi</CardTitle>
+              <CardTitle>Keamanan dan sesi</CardTitle>
               <CardDescription>Akhiri sesi aktif pada perangkat ini.</CardDescription>
             </div>
           </div>
@@ -178,9 +178,9 @@ export default function SettingsForm({ initialUser = null }) {
 
         <CardContent className="space-y-4">
           <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-3.5 text-xs text-zinc-400">
-            <p className="font-semibold text-zinc-200">Peran Akun</p>
+            <p className="font-semibold text-zinc-200">Peran akun</p>
             <p className="mt-1">
-              {user.role === "ADMIN" ? "Administrator Studio" : "Personal Trainer"}
+              {user.role === "ADMIN" ? "Administrator studio" : "Personal trainer"}
             </p>
           </div>
 
@@ -192,7 +192,7 @@ export default function SettingsForm({ initialUser = null }) {
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Keluar dari Akun</span>
+            <span>Keluar dari akun</span>
           </Button>
         </CardContent>
       </Card>

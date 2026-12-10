@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   UserPlus,
   Copy,
@@ -30,7 +30,10 @@ import {
 
 export default function ClientInviteManager() {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const [isOpen, setIsOpen] = useState(
+    () => searchParams.get("invite") === "1"
+  );
   const [showInvitesList, setShowInvitesList] = useState(false);
   const [email, setEmail] = useState("");
   const [invites, setInvites] = useState([]);
@@ -44,6 +47,13 @@ export default function ClientInviteManager() {
   useEffect(() => {
     loadInvites();
   }, []);
+
+  // Topbar "Klien baru" dan tautan lain memakai ?invite=1 untuk membuka dialog.
+  useEffect(() => {
+    if (searchParams.get("invite") === "1") {
+      router.replace("/clients");
+    }
+  }, [searchParams, router]);
 
   async function loadInvites() {
     try {
@@ -135,10 +145,10 @@ export default function ClientInviteManager() {
             variant="secondary"
             size="sm"
             onClick={() => handleCopy(trainerCode)}
-            title="Salin Kode Coach untuk dibagikan ke klien di aplikasi mobile"
+            title="Salin kode trainer untuk dibagikan ke klien di aplikasi mobile"
           >
             <KeyRound className="h-3.5 w-3.5 text-[#12E6DF]" />
-            <span>Kode Coach:</span>
+            <span>Kode trainer:</span>
             <span className="font-mono font-bold text-[#12E6DF]">
               {trainerCode}
             </span>
@@ -159,10 +169,10 @@ export default function ClientInviteManager() {
           <Clock className="h-3.5 w-3.5" />
           <span>
             {showInvitesList
-              ? "Sembunyikan Undangan"
+              ? "Sembunyikan undangan"
               : pendingClientRequests.length > 0
-              ? `Permintaan Masuk (${pendingClientRequests.length})`
-              : `Riwayat Undangan (${invites.length})`}
+              ? `Permintaan masuk (${pendingClientRequests.length})`
+              : `Riwayat undangan (${invites.length})`}
           </span>
         </Button>
 
@@ -177,7 +187,7 @@ export default function ClientInviteManager() {
           }}
         >
           <UserPlus className="h-3.5 w-3.5" />
-          <span>Undang Klien</span>
+          <span>Undang klien</span>
         </Button>
       </div>
 
@@ -185,12 +195,12 @@ export default function ClientInviteManager() {
       <Dialog
         open={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Undang Klien Baru"
+        title="Undang klien baru"
         icon={<UserPlus className="h-5 w-5 text-[#12E6DF]" />}
       >
         <p className="mt-2 text-xs leading-relaxed text-zinc-400">
           Masukkan email klien. Undangan akan berstatus{" "}
-          <strong className="text-zinc-200">PENDING</strong> dan dikirim ke
+          <strong className="text-zinc-200">Menunggu</strong> dan dikirim ke
           notifikasi aplikasi mobile serta email klien hingga klien
           menyetujuinya.
         </p>
@@ -205,7 +215,7 @@ export default function ClientInviteManager() {
         {successInfo && (
           <div className="mt-4 space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-300">
             <p className="font-semibold text-emerald-400">
-              ✓ Undangan berhasil dibuat (Menunggu Persetujuan Klien)
+              Undangan berhasil dibuat, menunggu persetujuan klien
             </p>
             <p className="text-zinc-300">
               Klien dapat menyetujui dari notifikasi aplikasi mobile atau
@@ -248,7 +258,7 @@ export default function ClientInviteManager() {
 
         <form onSubmit={handleSendInvite} className="mt-5 space-y-4">
           <div>
-            <Label htmlFor="invite-email">Email Klien</Label>
+            <Label htmlFor="invite-email">Email klien</Label>
             <Input
               id="invite-email"
               type="email"
@@ -269,7 +279,7 @@ export default function ClientInviteManager() {
               Tutup
             </Button>
             <Button type="submit" variant="primary" size="sm" loading={loading}>
-              {loading ? "Memproses..." : "Kirim Undangan"}
+              {loading ? "Memproses..." : "Kirim undangan"}
             </Button>
           </div>
         </form>
@@ -282,7 +292,7 @@ export default function ClientInviteManager() {
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-[#12E6DF]" />
               <CardTitle className="text-sm">
-                Undangan &amp; Permintaan Koneksi Klien
+                Undangan dan permintaan koneksi klien
               </CardTitle>
             </div>
             <Badge variant="neutral">{invites.length} entri</Badge>
@@ -304,7 +314,7 @@ export default function ClientInviteManager() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-zinc-500">
+                    <tr className="border-b border-white/[0.08] text-xs font-semibold text-zinc-400">
                       <th className="pb-2.5 pr-4 font-semibold">Klien</th>
                       <th className="pb-2.5 pr-4 font-semibold">Arah</th>
                       <th className="pb-2.5 pr-4 font-semibold">Kode</th>
@@ -332,7 +342,7 @@ export default function ClientInviteManager() {
                               {inv.client_name || inv.client_email}
                             </div>
                             {inv.client_name && (
-                              <div className="text-[11px] text-zinc-400">
+                              <div className="text-xs text-zinc-400">
                                 {inv.client_email}
                               </div>
                             )}
@@ -341,7 +351,7 @@ export default function ClientInviteManager() {
                             <Badge variant={isClientRequest ? "info" : "neutral"}>
                               {isClientRequest
                                 ? "Permintaan Klien"
-                                : "Undangan Coach"}
+                                : "Undangan trainer"}
                             </Badge>
                           </td>
                           <td className="py-3 pr-4">
@@ -362,7 +372,7 @@ export default function ClientInviteManager() {
                                   type="button"
                                   disabled={actionId === inv.id}
                                   onClick={() => handleApprove(inv.id)}
-                                  className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 transition hover:bg-emerald-500/30 cursor-pointer disabled:opacity-50"
+                                  className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/30 cursor-pointer disabled:opacity-50"
                                 >
                                   Terima
                                 </button>
@@ -370,7 +380,7 @@ export default function ClientInviteManager() {
                                   type="button"
                                   disabled={actionId === inv.id}
                                   onClick={() => handleReject(inv.id)}
-                                  className="rounded-lg bg-red-500/20 px-2.5 py-1 text-[11px] font-semibold text-red-300 transition hover:bg-red-500/30 cursor-pointer disabled:opacity-50"
+                                  className="rounded-lg bg-red-500/20 px-2.5 py-1 text-xs font-semibold text-red-300 transition hover:bg-red-500/30 cursor-pointer disabled:opacity-50"
                                 >
                                   Tolak
                                 </button>

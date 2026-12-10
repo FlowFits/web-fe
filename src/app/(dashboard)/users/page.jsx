@@ -12,7 +12,7 @@ import {
 import { EmptyState } from "../../../components/empty-state";
 
 export const metadata = {
-  title: "Daftar Pengguna | FlowFits",
+  title: "Pengguna | FlowFits",
 };
 
 function formatDate(value) {
@@ -54,8 +54,8 @@ export default async function UsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          ADMINISTRASI
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Administrasi
         </p>
         <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
           Daftar Pengguna
@@ -65,14 +65,14 @@ export default async function UsersPage() {
         </p>
       </div>
 
-      <Card aria-live="polite">
+      <Card>
         <CardHeader>
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#12E6DF]/12 text-[#12E6DF]">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Akun Terdaftar</CardTitle>
+              <CardTitle>Akun terdaftar</CardTitle>
               <CardDescription>
                 Halaman ini hanya dapat diakses oleh role ADMIN.
               </CardDescription>
@@ -83,23 +83,23 @@ export default async function UsersPage() {
 
         <CardContent>
           {error ? (
-            <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-200">
+            <div role="alert" className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-200">
               {error}
             </div>
           ) : users.length === 0 ? (
             <EmptyState
               icon={Users}
-              title="Belum Ada Data Pengguna"
+              title="Belum ada data pengguna"
               description="Daftar akun akan muncul setelah pengguna terdaftar di backend."
             />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-xs uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-white/[0.08] text-xs text-zinc-400">
                     <th className="pb-3 pr-4 font-semibold">Nama</th>
                     <th className="pb-3 pr-4 font-semibold">Email</th>
-                    <th className="pb-3 pr-4 font-semibold">Role</th>
+                    <th className="pb-3 pr-4 font-semibold">Peran</th>
                     <th className="pb-3 font-semibold">Dibuat</th>
                   </tr>
                 </thead>

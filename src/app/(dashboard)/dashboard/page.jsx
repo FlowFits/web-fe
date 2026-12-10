@@ -2,11 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowRight,
+
   ClipboardList,
   Dumbbell,
   LineChart,
-  Sparkles,
+  ClipboardCheck,
   TrendingUp,
   Users,
   Utensils,
@@ -32,8 +32,8 @@ const statusBadgeVariant = {
 
 const statusLabel = {
   green: "Aktif",
-  yellow: "Perlu Pantau",
-  red: "Perlu Perhatian",
+  yellow: "Perlu dipantau",
+  red: "Perlu perhatian",
 };
 
 export default async function DashboardPage() {
@@ -97,8 +97,14 @@ export default async function DashboardPage() {
   if (error) {
     return (
       <Card accent="danger" className="p-8 text-center">
-        <p className="font-semibold text-red-300">Gagal memuat dashboard</p>
+        <p className="font-semibold text-red-300">Gagal memuat ringkasan</p>
         <p className="mt-1 text-sm text-zinc-400">{error}</p>
+        <Link
+          href="/dashboard"
+          className="mt-4 inline-flex items-center rounded-lg bg-[#12E6DF] px-4 py-2 text-xs font-semibold text-[#0A1011] hover:bg-[#52EFEA]"
+        >
+          Coba muat ulang
+        </Link>
       </Card>
     );
   }
@@ -108,59 +114,25 @@ export default async function DashboardPage() {
       {/* Page Heading */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-            RINGKASAN STUDIO
+          <p className="text-sm font-semibold text-[#12E6DF]">
+            Ringkasan studio
           </p>
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Ringkasan Klien &amp; Pemantauan Kepatuhan
+            Ringkasan klien dan kepatuhan
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">
-            Pantau aktivitas klien, tingkat kepatuhan latihan, dan status plan AI
+            Pantau aktivitas klien, tingkat kepatuhan latihan, dan status program AI
             mingguan dalam satu tampilan terpadu.
           </p>
         </div>
 
         <Link
           href="/ai-plan-reviewer"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#12E6DF] px-4 py-2.5 text-sm font-semibold text-[#0A1011] shadow-[0_0_20px_rgba(18,230,223,0.18)] transition hover:bg-[#52EFEA]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#12E6DF] px-4 py-2.5 text-sm font-semibold text-[#0A1011] transition hover:bg-[#52EFEA]"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>Review Plan AI</span>
+          <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+          <span>Tinjau program AI</span>
         </Link>
-      </div>
-
-      {/* KPI Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Total Klien"
-          value={String(totalClients)}
-          subtext="Klien aktif terhubung"
-          icon={Users}
-          tone="primary"
-          accent="primary"
-        />
-        <StatCard
-          label="Rata-rata Kepatuhan"
-          value={`${avgRate}%`}
-          subtext="Akumulasi workout & nutrisi"
-          icon={TrendingUp}
-          tone="success"
-        />
-        <StatCard
-          label="Perlu Perhatian"
-          value={String(needsAttention)}
-          subtext="Kepatuhan di bawah target"
-          icon={AlertTriangle}
-          tone={needsAttention > 0 ? "danger" : "success"}
-          accent={needsAttention > 0 ? "danger" : "none"}
-        />
-        <StatCard
-          label="Draf Plan AI"
-          value={String(draftPlans.length)}
-          subtext="Menunggu persetujuan trainer"
-          icon={ClipboardList}
-          tone="info"
-        />
       </div>
 
       {/* Attention Notice */}
@@ -173,7 +145,7 @@ export default async function DashboardPage() {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-red-200">
-                  Klien Membutuhkan Perhatian Segera
+                  Klien perlu perhatian
                 </h2>
                 <p className="mt-0.5 text-xs text-zinc-400 leading-relaxed">
                   Terdapat {needsAttention} klien dengan kepatuhan di bawah 80%. Tinjau
@@ -184,20 +156,53 @@ export default async function DashboardPage() {
 
             <Link
               href="/analytics"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
+              className="inline-flex items-center rounded-lg border border-red-400/30 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-200 transition hover:bg-red-500/20"
             >
-              <span>Lihat Analitik</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Lihat analitik</span>
             </Link>
           </div>
         </Card>
       )}
 
+      {/* KPI Metric Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Total klien"
+          value={String(totalClients)}
+          subtext="Klien aktif terhubung"
+          icon={Users}
+          tone="primary"
+          accent="primary"
+        />
+        <StatCard
+          label="Rata-rata kepatuhan"
+          value={`${avgRate}%`}
+          subtext="Akumulasi latihan dan nutrisi"
+          icon={TrendingUp}
+          tone="success"
+        />
+        <StatCard
+          label="Perlu perhatian"
+          value={String(needsAttention)}
+          subtext="Kepatuhan di bawah target"
+          icon={AlertTriangle}
+          tone={needsAttention > 0 ? "danger" : "success"}
+          accent={needsAttention > 0 ? "danger" : "none"}
+        />
+        <StatCard
+          label="Draf program AI"
+          value={String(draftPlans.length)}
+          subtext="Menunggu persetujuan trainer"
+          icon={ClipboardList}
+          tone="info"
+        />
+      </div>
+
       {/* Client Compliance Table */}
       <Card>
         <CardHeader>
           <div>
-            <CardTitle>Kepatuhan Klien</CardTitle>
+            <CardTitle>Kepatuhan klien</CardTitle>
             <CardDescription>
               Daftar klien binaan beserta konsistensi catatan 7 hari terakhir.
             </CardDescription>
@@ -211,14 +216,14 @@ export default async function DashboardPage() {
           {totalClients === 0 ? (
             <EmptyState
               icon={Users}
-              title="Belum Ada Klien Terhubung"
+              title="Belum ada klien terhubung"
               description="Undang klien melalui menu Klien untuk mulai memantau kepatuhan dan progres harian di sini."
               action={
                 <Link
                   href="/clients"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#12E6DF] px-4 py-2 text-xs font-semibold text-[#0A1011] hover:bg-[#52EFEA]"
                 >
-                  Kelola Klien
+                  Buka halaman klien
                 </Link>
               }
             />
@@ -226,9 +231,9 @@ export default async function DashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  <tr className="border-b border-white/[0.08] text-xs font-semibold text-zinc-400">
                     <th className="py-3 pr-4">Klien</th>
-                    <th className="px-4 py-3">Hari Tercatat</th>
+                    <th className="px-4 py-3">Hari tercatat</th>
                     <th className="px-4 py-3">Kepatuhan</th>
                     <th className="py-3 pl-4 text-right">Status</th>
                   </tr>
@@ -260,7 +265,7 @@ export default async function DashboardPage() {
                                 {clientName}
                               </span>
                             )}
-                            <span className="text-xs text-zinc-500">
+                            <span className="text-xs text-zinc-400">
                               {client.client_email}
                             </span>
                           </div>
@@ -294,25 +299,23 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Draf Program AI</CardTitle>
+              <CardTitle>Draf program AI</CardTitle>
               <CardDescription>
-                Program mingguan hasil AI yang menunggu tinjauan Anda.
+                Program mingguan hasil AI yang menunggu tinjauanmu.
               </CardDescription>
             </div>
             <Link
               href="/ai-plan-reviewer"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#12E6DF] hover:underline"
             >
-              <span>Buka Reviewer</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Buka tinjauan</span>
             </Link>
           </CardHeader>
 
           <CardContent>
             {draftPlans.length === 0 ? (
               <EmptyState
-                icon={Sparkles}
-                title="Semua Program Sudah Ditinjau"
+                title="Semua program sudah ditinjau"
                 description="Tidak ada draf program AI yang tertunda saat ini."
               />
             ) : (
@@ -345,9 +348,9 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Pintasan Cepat Trainer</CardTitle>
+              <CardTitle>Pintasan cepat trainer</CardTitle>
               <CardDescription>
-                Akses langsung ke modul manajemen program &amp; pemantauan klien.
+                Akses langsung ke modul program dan pemantauan klien.
               </CardDescription>
             </div>
           </CardHeader>
@@ -357,35 +360,35 @@ export default async function DashboardPage() {
               {[
                 {
                   href: "/ai-plan-reviewer",
-                  title: "Review Plan AI",
+                  title: "Tinjau program AI",
                   desc: "Susun, ubah, dan publikasikan program mingguan.",
-                  Icon: Sparkles,
+                  Icon: ClipboardCheck,
                 },
                 {
                   href: "/nutrition-plans",
-                  title: "Nutrisi & Makro",
+                  title: "Nutrisi dan makro",
                   desc: "Pantau asupan harian dan catat makanan kustom klien.",
                   Icon: Utensils,
                 },
                 {
                   href: "/client-progress",
-                  title: "Progres Klien",
+                  title: "Progres klien",
                   desc: "Lihat grafik berat badan dan langkah harian.",
                   Icon: LineChart,
                 },
                 {
                   href: "/workout-library",
-                  title: "Katalog Latihan",
-                  desc: "Jelajahi referensi gerakan sesuai level & alat.",
+                  title: "Katalog latihan",
+                  desc: "Jelajahi referensi gerakan sesuai level dan alat.",
                   Icon: Dumbbell,
                 },
               ].map(({ href, title, desc, Icon }) => (
                 <Link
                   key={href}
                   href={href}
-                  className="group rounded-xl border border-white/[0.08] bg-[#131617] p-4 transition-all hover:border-[#12E6DF]/40 hover:bg-[#171B1C]"
+                  className="group rounded-lg border border-white/[0.08] bg-[#131617] p-4 transition-colors hover:border-[#12E6DF]/40 hover:bg-[#171B1C]"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#12E6DF]/12 text-[#12E6DF] transition-transform group-hover:scale-105">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#12E6DF]/12 text-[#12E6DF] ">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <p className="mt-3 text-sm font-semibold text-white">{title}</p>
@@ -401,10 +404,10 @@ export default async function DashboardPage() {
 
       {/* Compliance Insights */}
       {totalClients > 0 && (
-        <Card variant="glow">
+        <Card>
           <CardHeader>
             <div>
-              <CardTitle>Sorotan Kepatuhan</CardTitle>
+              <CardTitle>Sorotan kepatuhan</CardTitle>
               <CardDescription>
                 Ringkasan performa terbaik dan klien prioritas minggu ini.
               </CardDescription>
@@ -414,8 +417,8 @@ export default async function DashboardPage() {
           <CardContent>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  Kepatuhan Tertinggi
+                <p className="text-xs font-semibold text-zinc-400">
+                  Kepatuhan tertinggi
                 </p>
                 <p className="mt-2 text-base font-bold text-white">
                   {highest?.client_name || "-"}
@@ -426,8 +429,8 @@ export default async function DashboardPage() {
               </div>
 
               <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  Prioritas Tinjauan
+                <p className="text-xs font-semibold text-zinc-400">
+                  Prioritas tinjauan
                 </p>
                 <p className="mt-2 text-base font-bold text-white">
                   {lowestReview?.client_name || "Tidak ada"}
@@ -440,13 +443,13 @@ export default async function DashboardPage() {
               </div>
 
               <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                  Rata-rata Studio
+                <p className="text-xs font-semibold text-zinc-400">
+                  Rata-rata studio
                 </p>
                 <p className="mt-2 font-mono text-2xl font-bold text-white tabular-nums">
                   {avgRate}%
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-400">
                   Dihitung dari {totalClients} klien aktif
                 </p>
               </div>

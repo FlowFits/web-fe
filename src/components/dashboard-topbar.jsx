@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCircle2, Mail, Menu, Plus, Search, Sparkles, X } from "lucide-react";
+import { Bell, CheckCircle2, ClipboardCheck, Mail, Menu, Plus, Search, X } from "lucide-react";
 import { api } from "../lib/api";
 
 export function DashboardTopbar({ menuOpen, onMenuToggle }) {
@@ -35,7 +35,7 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
         items.push({
           id: `plan-${plan.id}`,
           type: "plan",
-          title: `Plan Minggu ${plan.week_number ?? "-"} menunggu review`,
+          title: `Program minggu ${plan.week_number ?? "-"} menunggu tinjauan`,
           subtitle: plan.client_name || plan.client_email || "Klien binaan",
           href: "/ai-plan-reviewer",
         });
@@ -150,7 +150,7 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
 
       <div className="topbar-actions">
         <Link
-          href="/clients"
+          href="/clients?invite=1"
           aria-label="Undang klien baru"
           className="button button-primary button-compact shrink-0"
         >
@@ -189,20 +189,20 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
                   type="button"
                   onClick={() => setNotifOpen(false)}
                   aria-label="Tutup notifikasi"
-                  className="rounded p-1 text-gray-400 hover:bg-white/5 hover:text-white"
+                  className="rounded p-1 text-zinc-400 hover:bg-white/5 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {notifLoading && !loadedOnce ? (
-                <p className="py-6 text-center text-xs text-gray-400">
+                <p className="py-6 text-center text-xs text-zinc-400">
                   Memuat notifikasi...
                 </p>
               ) : notifications.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-6 text-center">
                   <CheckCircle2 className="h-6 w-6 text-[#12e6df]" />
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-zinc-400">
                     Semua plan dan undangan sudah beres.
                   </p>
                 </div>
@@ -217,7 +217,7 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
                       >
                         <span className="mt-0.5 rounded-md bg-[#12e6df]/10 p-1.5 text-[#12e6df]">
                           {item.type === "plan" ? (
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <Mail className="h-3.5 w-3.5" />
                           )}
@@ -226,7 +226,7 @@ export function DashboardTopbar({ menuOpen, onMenuToggle }) {
                           <p className="truncate text-xs font-semibold text-white">
                             {item.title}
                           </p>
-                          <p className="truncate text-[11px] text-gray-400">
+                          <p className="truncate text-xs text-zinc-400">
                             {item.subtitle}
                           </p>
                         </div>

@@ -63,11 +63,11 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          ANALITIK 30 HARI
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Analitik 30 hari
         </p>
         <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          Analitik Klien
+          Analitik klien
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">
           Ringkasan kepatuhan, aktivitas langkah, dan perubahan berat badan
@@ -85,7 +85,7 @@ export default async function AnalyticsPage() {
       {!error && rows.length === 0 && (
         <EmptyState
           icon={BarChart3}
-          title="Belum Ada Data Analitik"
+          title="Belum ada data analitik"
           description="Tambahkan klien terlebih dahulu agar data kepatuhan dan aktivitas 30 hari dapat dianalisis."
         />
       )}
@@ -104,7 +104,7 @@ export default async function AnalyticsPage() {
             <StatCard
               label="Rata-rata Kepatuhan"
               value={`${formatNumber(summary?.averageCompliance)}%`}
-              subtext="Workout & meal 30 hari terakhir"
+              subtext="Latihan dan makan 30 hari terakhir"
               icon={Activity}
               tone="success"
             />
@@ -126,12 +126,12 @@ export default async function AnalyticsPage() {
           </div>
 
           {/* Interactive Recharts Compliance Chart */}
-          <Card variant="glow">
+          <Card>
             <CardHeader>
               <div>
-                <CardTitle>Distribusi Kepatuhan Klien</CardTitle>
+                <CardTitle>Distribusi kepatuhan klien</CardTitle>
                 <CardDescription>
-                  Perbandingan persentase kepatuhan 30 hari terakhir (Cyan ≥ 80%, Amber 50–79%, Merah &lt; 50%).
+                  Perbandingan persentase kepatuhan 30 hari terakhir (teal ≥ 80%, kuning 50 sampai 79%, merah &lt; 50%).
                 </CardDescription>
               </div>
               <Badge variant="primary" dot>
@@ -151,7 +151,7 @@ export default async function AnalyticsPage() {
                     <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <CardTitle>Prioritas Perhatian</CardTitle>
+                    <CardTitle>Prioritas perhatian</CardTitle>
                     <CardDescription>
                       Klien dengan kepatuhan rendah yang membutuhkan tindak lanjut.
                     </CardDescription>
@@ -188,7 +188,7 @@ export default async function AnalyticsPage() {
           <Card>
             <CardHeader>
               <div>
-                <CardTitle>Ringkasan per Klien</CardTitle>
+                <CardTitle>Ringkasan per klien</CardTitle>
                 <CardDescription>
                   Detail kepatuhan, langkah harian, dan perubahan berat badan 30 hari.
                 </CardDescription>
@@ -200,12 +200,12 @@ export default async function AnalyticsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    <tr className="border-b border-white/[0.08] text-xs font-semibold text-zinc-400">
                       <th className="py-3 pr-4">Klien</th>
                       <th className="px-4 py-3">Kepatuhan</th>
-                      <th className="px-4 py-3">Hari Tercatat</th>
-                      <th className="px-4 py-3">Rata-rata Langkah</th>
-                      <th className="py-3 pl-4 text-right">Perubahan Berat</th>
+                      <th className="px-4 py-3">Hari tercatat</th>
+                      <th className="px-4 py-3">Rata-rata langkah</th>
+                      <th className="py-3 pl-4 text-right">Perubahan berat</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.06]">
@@ -218,7 +218,7 @@ export default async function AnalyticsPage() {
                           >
                             {row.name}
                           </Link>
-                          <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
+                          <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-400">
                             <span>{row.email}</span>
                             <span>·</span>
                             <Link

@@ -73,7 +73,7 @@ export default function LoginForm() {
       <div>
         <Label htmlFor="login-email">Email</Label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="login-email"
             type="email"
@@ -81,7 +81,7 @@ export default function LoginForm() {
             placeholder="nama@email.com"
             autoComplete="email"
             required
-            className="h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20"
+            className="h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-400 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20"
           />
         </div>
       </div>
@@ -89,17 +89,17 @@ export default function LoginForm() {
       <div>
         <div className="mb-1.5 flex items-center justify-between">
           <Label htmlFor="login-password" className="mb-0">
-            Kata Sandi
+            Kata sandi
           </Label>
           <Link
             href="/forgot-password"
             className="text-xs font-semibold text-[#12E6DF] hover:underline"
           >
-            Lupa Password?
+            Lupa kata sandi?
           </Link>
         </div>
         <div className="relative">
-          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="login-password"
             type={showPassword ? "text" : "password"}
@@ -107,7 +107,7 @@ export default function LoginForm() {
             placeholder="Masukkan kata sandi"
             autoComplete="current-password"
             required
-            className="h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-11 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20"
+            className="h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-11 text-sm text-white placeholder:text-zinc-400 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20"
           />
           <button
             type="button"
@@ -131,10 +131,10 @@ export default function LoginForm() {
           type="checkbox"
           checked={remember}
           onChange={(e) => setRemember(e.target.checked)}
-          className="sr-only"
+          className="peer sr-only"
         />
         <span
-          className={`flex h-4 w-4 items-center justify-center rounded border transition ${
+          className={`flex h-4 w-4 items-center justify-center rounded border transition peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#12E6DF] ${
             remember
               ? "border-[#12E6DF] bg-[#12E6DF] text-[#0A1011]"
               : "border-white/20 bg-[#121516]"
@@ -146,7 +146,7 @@ export default function LoginForm() {
       </label>
 
       <Button type="submit" size="lg" className="w-full mt-2" loading={loading}>
-        <span>{loading ? "Memproses..." : "Masuk ke Dashboard"}</span>
+        <span>{loading ? "Memproses..." : "Masuk ke dashboard"}</span>
         {!loading && <ArrowRight className="h-4 w-4" />}
       </Button>
     </form>

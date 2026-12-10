@@ -7,12 +7,12 @@ export const metadata = { title: "Masuk | FlowFits" };
 export default function LoginPage() {
   return (
     <section className="w-full max-w-[440px]">
-      <Card variant="glow" className="p-7 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          PORTAL TRAINER
+      <Card className="p-7 sm:p-8">
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Portal trainer
         </p>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
-          Selamat Datang Kembali
+          Selamat datang kembali
         </h1>
         <p className="mt-1.5 text-sm text-zinc-400">
           Masuk untuk mengelola klien, program AI, dan analitik kepatuhan Anda.
@@ -32,7 +32,7 @@ export default function LoginPage() {
               Daftar sekarang
             </Link>
           </p>
-          <p className="text-zinc-500">
+          <p className="text-zinc-400">
             Klien FlowFits menggunakan aplikasi mobile.{" "}
             <Link
               href="/get-started"

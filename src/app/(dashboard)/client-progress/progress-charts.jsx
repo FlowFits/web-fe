@@ -44,7 +44,7 @@ export function ClientProgressSelector({ clients = [], selectedClientId }) {
 
   return (
     <div className="flex flex-col gap-1.5 sm:max-w-sm w-full">
-      <Label htmlFor="clientId">Pilih Klien</Label>
+      <Label htmlFor="clientId">Pilih klien</Label>
       <Select
         id="clientId"
         value={selectedClientId ?? ""}
@@ -69,8 +69,8 @@ function ChartTooltip({ active, payload, unit, decimals, color }) {
   if (!active || !payload?.length) return null;
   const point = payload[0]?.payload;
   return (
-    <div className="rounded-xl border border-white/12 bg-[#141718]/95 px-3.5 py-2.5 shadow-xl backdrop-blur-md">
-      <p className="text-[11px] font-medium text-zinc-400">
+    <div className="rounded-xl border border-white/12 bg-[#141718]/95 px-3.5 py-2.5 shadow-xl">
+      <p className="text-xs font-medium text-zinc-400">
         {formatShortDate(point?.date)}
       </p>
       <p
@@ -105,7 +105,7 @@ export function ProgressAreaChart({
           <CardDescription>{description}</CardDescription>
         </div>
         {unit && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-300">
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: color }}

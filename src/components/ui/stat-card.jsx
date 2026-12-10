@@ -25,7 +25,7 @@ export function StatCard({
       className={cn("p-5 flex flex-col justify-between gap-4", className)}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+        <span className="text-xs font-semibold text-zinc-400">
           {label}
         </span>
         {Icon && (

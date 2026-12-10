@@ -14,7 +14,7 @@ import { sendOtp, resetPassword } from "../../../lib/api";
 import { Button, Label } from "../../../components/ui";
 
 const INPUT_CLASS =
-  "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-500 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
+  "h-11 w-full rounded-xl border border-white/10 bg-[#121516] pl-10 pr-3.5 text-sm text-white placeholder:text-zinc-400 transition focus:border-[#12E6DF]/70 focus:outline-none focus:ring-2 focus:ring-[#12E6DF]/20";
 
 export default function ForgotPasswordForm() {
   const router = useRouter();
@@ -48,7 +48,7 @@ export default function ForgotPasswordForm() {
     setLoading(true);
     try {
       await sendOtp(email);
-      setSuccessMsg("Kode OTP 6-digit telah dikirim ke email Anda.");
+      setSuccessMsg("Kode OTP 6 digit telah dikirim ke email Anda.");
       setResendIn(60);
       setStep(2);
     } catch (err) {
@@ -136,9 +136,9 @@ export default function ForgotPasswordForm() {
         )}
 
         <div>
-          <Label htmlFor="reset-email">Email Akun</Label>
+          <Label htmlFor="reset-email">Email akun</Label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               id="reset-email"
               type="email"
@@ -188,7 +188,7 @@ export default function ForgotPasswordForm() {
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">
           <Label htmlFor="reset-otp" className="mb-0">
-            Kode OTP (6 Digit)
+            Kode OTP (6 digit)
           </Label>
           <span className="flex items-center gap-3">
             <button
@@ -204,12 +204,12 @@ export default function ForgotPasswordForm() {
               className="text-xs text-zinc-400 hover:text-white cursor-pointer"
               onClick={() => setStep(1)}
             >
-              Ganti Email
+              Ganti email
             </button>
           </span>
         </div>
         <div className="relative">
-          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reset-otp"
             type="text"
@@ -224,9 +224,9 @@ export default function ForgotPasswordForm() {
       </div>
 
       <div>
-        <Label htmlFor="reset-password">Kata Sandi Baru</Label>
+        <Label htmlFor="reset-password">Kata sandi baru</Label>
         <div className="relative">
-          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reset-password"
             type="password"
@@ -241,10 +241,10 @@ export default function ForgotPasswordForm() {
 
       <div>
         <Label htmlFor="reset-confirm-password">
-          Konfirmasi Kata Sandi Baru
+          Konfirmasi kata sandi baru
         </Label>
         <div className="relative">
-          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             id="reset-confirm-password"
             type="password"
@@ -264,7 +264,7 @@ export default function ForgotPasswordForm() {
         loading={loading}
         className="w-full"
       >
-        <span>{loading ? "Menyimpan..." : "Reset Kata Sandi"}</span>
+        <span>{loading ? "Menyimpan..." : "Reset kata sandi"}</span>
         {!loading && <ArrowRight className="h-4 w-4" />}
       </Button>
     </form>

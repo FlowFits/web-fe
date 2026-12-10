@@ -2,17 +2,17 @@ import Link from "next/link";
 import ForgotPasswordForm from "./forgot-password-form";
 import { Card } from "../../../components/ui";
 
-export const metadata = { title: "Lupa Password | FlowFits" };
+export const metadata = { title: "Lupa kata sandi | FlowFits" };
 
 export default function ForgotPasswordPage() {
   return (
     <section className="w-full max-w-[440px]">
-      <Card variant="glow" className="p-7 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          VERIFIKASI OTP
+      <Card className="p-7 sm:p-8">
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Verifikasi OTP
         </p>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
-          Reset Kata Sandi
+          Reset kata sandi
         </h1>
         <p className="mt-1.5 text-sm text-zinc-400">
           Masukkan email akun Anda untuk menerima kode OTP 6-digit dan mengatur ulang kata sandi.

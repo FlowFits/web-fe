@@ -205,7 +205,7 @@ export default function NutritionClientView({ clients = [] }) {
         <CardContent className="flex flex-wrap items-end justify-between gap-4 p-5">
           <div className="flex flex-wrap items-end gap-4">
             <div className="min-w-[220px]">
-              <Label htmlFor="client-select">Pilih Klien</Label>
+              <Label htmlFor="client-select">Pilih klien</Label>
               <Select
                 id="client-select"
                 value={selectedClientId}
@@ -226,7 +226,7 @@ export default function NutritionClientView({ clients = [] }) {
             <div className="min-w-[180px]">
               <Label htmlFor="date-select">Tanggal</Label>
               <div className="relative">
-                <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <Input
                   id="date-select"
                   type="date"
@@ -248,7 +248,7 @@ export default function NutritionClientView({ clients = [] }) {
             }}
           >
             <PlusCircle className="h-4 w-4" />
-            <span>Catat Custom Meal</span>
+            <span>Catat makanan kustom</span>
           </Button>
         </CardContent>
       </Card>
@@ -278,7 +278,7 @@ export default function NutritionClientView({ clients = [] }) {
                 <Card key={m.label}>
                   <CardContent className="p-5">
                     <div className="mb-2 flex items-center justify-between text-zinc-400">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold">
                         <Icon className={`h-4 w-4 ${m.iconColor}`} />
                         {m.label}
                       </span>
@@ -328,11 +328,11 @@ export default function NutritionClientView({ clients = [] }) {
               {planItems.length === 0 ? (
                 <EmptyState
                   icon={Utensils}
-                  title="Belum Ada Menu Terjadwal"
+                  title="Belum ada menu terjadwal"
                   description="Tidak ada rencana menu terjadwal untuk hari ini."
                 />
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {planItems.map((item) => (
                     <div
                       key={item.id}
@@ -342,11 +342,11 @@ export default function NutritionClientView({ clients = [] }) {
                         <div className="mb-2 flex items-center justify-between gap-2">
                           <Badge variant="primary">{item.mealCategory}</Badge>
                           {item.isCompleted ? (
-                            <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                            <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400">
                               <CheckCircle2 className="h-3.5 w-3.5" /> Selesai
                             </span>
                           ) : (
-                            <span className="flex items-center gap-1 text-[11px] font-semibold text-zinc-500">
+                            <span className="flex items-center gap-1 text-xs font-semibold text-zinc-400">
                               <Circle className="h-3.5 w-3.5" /> Belum
                             </span>
                           )}
@@ -361,7 +361,7 @@ export default function NutritionClientView({ clients = [] }) {
                         )}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.06] pt-3 font-mono text-[11px] text-zinc-300">
+                      <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.06] pt-3 font-mono text-xs text-zinc-300">
                         <span className="font-semibold text-amber-300">
                           {item.calories} kkal
                         </span>
@@ -387,7 +387,7 @@ export default function NutritionClientView({ clients = [] }) {
                   <PlusCircle className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <CardTitle>Catatan Makanan Kustom</CardTitle>
+                  <CardTitle>Catatan makanan kustom</CardTitle>
                   <CardDescription>
                     Makanan tambahan atau substitusi yang dicatat di luar menu terencana.
                   </CardDescription>
@@ -409,17 +409,17 @@ export default function NutritionClientView({ clients = [] }) {
                     onClick={() => setIsModalOpen(true)}
                   >
                     <PlusCircle className="h-3.5 w-3.5" />
-                    <span>Tambah Makanan Kustom</span>
+                    <span>Tambah makanan kustom</span>
                   </Button>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-zinc-500">
+                      <tr className="border-b border-white/[0.08] text-xs text-zinc-400">
                         <th className="pb-2.5 pr-4 font-semibold">Kategori</th>
                         <th className="pb-2.5 pr-4 font-semibold">
-                          Nama Makanan
+                          Nama makanan
                         </th>
                         <th className="pb-2.5 pr-4 font-semibold">Porsi</th>
                         <th className="pb-2.5 pr-4 font-semibold">Kalori</th>
@@ -483,7 +483,7 @@ export default function NutritionClientView({ clients = [] }) {
       <Dialog
         open={Boolean(pendingDeleteId)}
         onClose={() => !deleting && setPendingDeleteId(null)}
-        title="Hapus Makanan Kustom?"
+        title="Hapus makanan kustom?"
         icon={<Trash2 className="h-5 w-5 text-red-400" />}
         maxWidth="max-w-sm"
       >
@@ -517,7 +517,7 @@ export default function NutritionClientView({ clients = [] }) {
       <Dialog
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Catat Makanan Kustom"
+        title="Catat makanan kustom"
         icon={<PlusCircle className="h-5 w-5 text-[#12E6DF]" />}
       >
         {formError && (
@@ -528,21 +528,21 @@ export default function NutritionClientView({ clients = [] }) {
 
         <form onSubmit={handleAddCustomMeal} className="mt-4 space-y-3.5">
           <div>
-            <Label htmlFor="cm-category">Kategori Waktu Makan</Label>
+            <Label htmlFor="cm-category">Kategori waktu makan</Label>
             <Select
               id="cm-category"
               value={formCategory}
               onChange={(e) => setFormCategory(e.target.value)}
             >
               <option value="BREAKFAST">Sarapan</option>
-              <option value="LUNCH">Makan Siang</option>
-              <option value="DINNER">Makan Malam</option>
+              <option value="LUNCH">Makan siang</option>
+              <option value="DINNER">Makan malam</option>
               <option value="SNACK">Camilan</option>
             </Select>
           </div>
 
           <div>
-            <Label htmlFor="cm-food-name">Nama Makanan</Label>
+            <Label htmlFor="cm-food-name">Nama makanan</Label>
             <Input
               id="cm-food-name"
               type="text"
@@ -554,7 +554,7 @@ export default function NutritionClientView({ clients = [] }) {
           </div>
 
           <div>
-            <Label htmlFor="cm-portion">Deskripsi Porsi (Opsional)</Label>
+            <Label htmlFor="cm-portion">Deskripsi porsi (opsional)</Label>
             <Input
               id="cm-portion"
               type="text"

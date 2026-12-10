@@ -15,7 +15,7 @@ import {
 import { EmptyState } from "../../../components/empty-state";
 
 export const metadata = {
-  title: "Katalog Latihan | FlowFits",
+  title: "Katalog latihan | FlowFits",
 };
 
 const PAGE_SIZE = 24;
@@ -99,11 +99,11 @@ export default async function WorkoutLibraryPage({ searchParams }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-          KATALOG LATIHAN
+        <p className="text-sm font-semibold text-[#12E6DF]">
+          Katalog latihan
         </p>
         <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          Perpustakaan Gerakan Latihan
+          Katalog latihan
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
           Cari gerakan berdasarkan nama, bagian tubuh, alat, dan level. Katalog ini dipakai juga oleh AI weekly plan generator.
@@ -119,9 +119,9 @@ export default async function WorkoutLibraryPage({ searchParams }) {
             className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
           >
             <div>
-              <Label htmlFor="q">Cari Latihan</Label>
+              <Label htmlFor="q">Cari latihan</Label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
                 <Input
                   id="q"
                   name="q"
@@ -134,7 +134,7 @@ export default async function WorkoutLibraryPage({ searchParams }) {
             </div>
 
             <div>
-              <Label htmlFor="bodyPart">Bagian Tubuh</Label>
+              <Label htmlFor="bodyPart">Bagian tubuh</Label>
               <Select id="bodyPart" name="bodyPart" defaultValue={bodyPart}>
                 <option value="">Semua</option>
                 {(filters.bodyParts ?? []).map((item) => (
@@ -188,19 +188,19 @@ export default async function WorkoutLibraryPage({ searchParams }) {
       </Card>
 
       {error ? (
-        <Card aria-live="polite">
+        <Card>
           <CardContent className="p-6">
-            <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-200">
+            <div role="alert" className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 text-sm text-red-200">
               {error}
             </div>
           </CardContent>
         </Card>
       ) : exercises.length === 0 ? (
-        <Card aria-live="polite">
+        <Card>
           <CardContent className="p-8">
             <EmptyState
-              icon={Dumbbell}
-              title="Latihan Tidak Ditemukan"
+              
+              title="Latihan tidak ditemukan"
               description="Coba kata kunci lain atau reset filter untuk melihat seluruh katalog."
             />
           </CardContent>
@@ -221,7 +221,7 @@ export default async function WorkoutLibraryPage({ searchParams }) {
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {exercises.map((exercise) => (
               <Card key={exercise.exerciseId} variant="interactive">
                 <CardContent className="p-5">
@@ -249,7 +249,7 @@ export default async function WorkoutLibraryPage({ searchParams }) {
                       {exercise.level}
                     </Badge>
                     <Badge variant="neutral">{exercise.exerciseType}</Badge>
-                    <span className="ml-auto font-mono text-[10px] text-zinc-500">
+                    <span className="ml-auto font-mono text-xs text-zinc-400">
                       {exercise.exerciseId}
                     </span>
                   </div>

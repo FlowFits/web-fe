@@ -9,7 +9,7 @@ import {
   Lock,
   Send,
   SlidersHorizontal,
-  Sparkles,
+  ClipboardCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -127,7 +127,7 @@ export function ReviewCountdown({ publishAt, editLockedAt, publishedAt, locked }
 
   if (now == null) {
     return (
-      <p className="mt-2 text-xs text-zinc-500">Menghitung jadwal review...</p>
+      <p className="mt-2 text-xs text-zinc-400">Menghitung jadwal tinjauan...</p>
     );
   }
 
@@ -138,7 +138,7 @@ export function ReviewCountdown({ publishAt, editLockedAt, publishedAt, locked }
     <div className="mt-2.5 flex flex-wrap gap-2 text-xs">
       {!isPublished && publishTarget && (
         <span className="rounded-lg border border-[#12E6DF]/20 bg-[#12E6DF]/8 px-2.5 py-1 text-zinc-300">
-          <strong className="text-[#12E6DF]">Publish otomatis:</strong>{" "}
+          <strong className="text-[#12E6DF]">Terbit otomatis:</strong>{" "}
           {formatDateText(publishTarget)} ({publishRemaining})
         </span>
       )}
@@ -168,7 +168,7 @@ export function GeneratePlanForm({ clients }) {
 
   return (
     <form action={formAction} className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
           <Label htmlFor="ai-client">Klien</Label>
           <Select id="ai-client" name="clientId" required>
@@ -182,24 +182,24 @@ export function GeneratePlanForm({ clients }) {
         </div>
 
         <div>
-          <Label htmlFor="ai-week-start">Mulai Minggu (Opsional)</Label>
+          <Label htmlFor="ai-week-start">Mulai minggu (opsional)</Label>
           <Input id="ai-week-start" name="weekStart" type="date" />
         </div>
 
         <div>
-          <Label htmlFor="ai-publish-mode">Mode Publish</Label>
+          <Label htmlFor="ai-publish-mode">Mode terbit</Label>
           <Select id="ai-publish-mode" name="publishMode" defaultValue="auto">
             <option value="auto">
-              Otomatis (Minggu 1 langsung, Minggu 2+ Senin 06:00)
+              Otomatis (Minggu 1 langsung, minggu 2 dst. Senin 06.00)
             </option>
-            <option value="schedule">Jadwalkan Senin 06:00</option>
-            <option value="now">Publish sekarang</option>
+            <option value="schedule">Jadwalkan Senin 06.00</option>
+            <option value="now">Terbitkan sekarang</option>
           </Select>
         </div>
       </div>
 
       <div>
-        <Label htmlFor="ai-notes">Catatan Khusus untuk AI (Opsional)</Label>
+        <Label htmlFor="ai-notes">Catatan khusus untuk AI (opsional)</Label>
         <Textarea
           id="ai-notes"
           name="notes"
@@ -210,15 +210,15 @@ export function GeneratePlanForm({ clients }) {
       </div>
 
       <SubmitButton variant="primary">
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
-        <span>Generate Plan dengan AI</span>
+        <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+        <span>Buat program dengan AI</span>
       </SubmitButton>
       <ActionMessage state={state} />
     </form>
   );
 }
 
-export function ApprovePlanForm({ planId, label = "Setujui Plan" }) {
+export function ApprovePlanForm({ planId, label = "Setujui program" }) {
   const [state, formAction] = useActionState(approvePlanAction, null);
 
   return (
@@ -244,7 +244,7 @@ export function PublishPlanForm({ planId }) {
         <input type="hidden" name="planId" value={planId} />
         <SubmitButton variant="primary" size="sm">
           <Send className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Publish Sekarang</span>
+          <span>Terbitkan sekarang</span>
         </SubmitButton>
       </form>
       <ActionMessage state={state} />
@@ -261,7 +261,7 @@ export function LockPlanForm({ planId }) {
         <input type="hidden" name="planId" value={planId} />
         <SubmitButton variant="secondary" size="sm">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Kunci Edit</span>
+          <span>Kunci program</span>
         </SubmitButton>
       </form>
       <ActionMessage state={state} />
@@ -278,7 +278,7 @@ export function GenerateReportForm({ weeklyPlanId }) {
         <input type="hidden" name="weeklyPlanId" value={weeklyPlanId} />
         <SubmitButton variant="secondary" size="sm">
           <FileBarChart2 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Buat / Refresh Laporan</span>
+          <span>Buat ulang laporan</span>
         </SubmitButton>
       </form>
       <ActionMessage state={state} />
@@ -288,7 +288,7 @@ export function GenerateReportForm({ weeklyPlanId }) {
 
 export function VersionHistory({ versions }) {
   if (!versions || versions.length === 0) {
-    return <p className="text-xs text-zinc-500">Belum ada snapshot versi.</p>;
+    return <p className="text-xs text-zinc-400">Belum ada cuplikan versi.</p>;
   }
 
   return (
@@ -302,12 +302,12 @@ export function VersionHistory({ versions }) {
             <span className="font-mono font-semibold text-[#12E6DF]">
               Versi {version.version}
             </span>
-            <span className="text-zinc-500">
+            <span className="text-zinc-400">
               {formatDateTime(version.createdAt)}
             </span>
           </div>
           <p className="mt-1 text-zinc-400">
-            {version.editReason || "Snapshot otomatis"}
+            {version.editReason || "Cuplikan otomatis"}
           </p>
         </li>
       ))}
@@ -317,7 +317,7 @@ export function VersionHistory({ versions }) {
 
 export function ReportSummary({ report }) {
   if (!report) {
-    return <p className="text-xs text-zinc-500">Laporan belum dibuat.</p>;
+    return <p className="text-xs text-zinc-400">Laporan belum dibuat.</p>;
   }
 
   return (
@@ -330,37 +330,37 @@ export function ReportSummary({ report }) {
 
       <div className="grid grid-cols-3 gap-2 pt-1">
         <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
-          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Workout</p>
+          <p className="text-xs text-zinc-400">Latihan</p>
           <p className="mt-0.5 font-mono font-bold text-white">
             {report.workoutCompleted}/{report.workoutTotal}
           </p>
-          <p className="text-[11px] text-[#12E6DF]">{report.workoutPercentage}%</p>
+          <p className="text-xs text-[#12E6DF]">{report.workoutPercentage}%</p>
         </div>
         <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
-          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Nutrisi</p>
+          <p className="text-xs text-zinc-400">Nutrisi</p>
           <p className="mt-0.5 font-mono font-bold text-white">
             {report.mealCompleted}/{report.mealTotal}
           </p>
-          <p className="text-[11px] text-emerald-300">{report.mealPercentage}%</p>
+          <p className="text-xs text-emerald-300">{report.mealPercentage}%</p>
         </div>
         <div className="rounded-xl border border-white/[0.07] bg-[#131617] p-2.5">
-          <p className="text-[10px] uppercase tracking-wider text-zinc-500">Langkah</p>
+          <p className="text-xs text-zinc-400">Langkah</p>
           <p className="mt-0.5 font-mono font-bold text-white">
             {Number(report.stepTotal || 0).toLocaleString("id-ID")}
           </p>
-          <p className="text-[11px] text-sky-300">{report.stepPercentage}%</p>
+          <p className="text-xs text-sky-300">{report.stepPercentage}%</p>
         </div>
       </div>
 
       {report.mealIntake?.daysOverTarget > 0 && (
-        <p className="text-[11px] text-amber-300">
+        <p className="text-xs text-amber-300">
           Asupan melebihi target harian pada {report.mealIntake.daysOverTarget} hari
           (total kelebihan {report.mealIntake.totalExcessCalories} kkal).
         </p>
       )}
       {report.mealSubstitutions?.count > 0 && (
-        <p className="text-[11px] text-zinc-400">
-          {report.mealSubstitutions.count} makan diganti custom meal
+        <p className="text-xs text-zinc-400">
+          {report.mealSubstitutions.count} makan diganti makanan pengganti
           {report.mealSubstitutions.categories?.length
             ? ` (${report.mealSubstitutions.categories.join(", ")})`
             : ""}
@@ -368,8 +368,8 @@ export function ReportSummary({ report }) {
         </p>
       )}
 
-      <p className="text-[11px] text-zinc-500">
-        Rumus skor: 60% workout + 40% nutrisi (langkah sebagai indikator tambahan).
+      <p className="text-xs text-zinc-400">
+        Rumus skor: 60% latihan + 40% nutrisi (langkah sebagai indikator tambahan).
       </p>
     </div>
   );
@@ -431,9 +431,9 @@ export function OverridePlanForm({ plan }) {
       <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-[#12E6DF] select-none">
         <span className="inline-flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          <span>Edit / Override Program</span>
+          <span>Edit program</span>
         </span>
-        <span className="text-xs font-normal text-zinc-500">Klik untuk buka</span>
+        <span className="text-xs font-normal text-zinc-400">Klik untuk buka</span>
       </summary>
 
       {isPublished && !isLocked && (
@@ -453,7 +453,7 @@ export function OverridePlanForm({ plan }) {
         <input type="hidden" name="planId" value={plan.id} />
 
         <div>
-          <Label htmlFor={`evaluation-${plan.id}`}>Catatan Evaluasi Trainer</Label>
+          <Label htmlFor={`evaluation-${plan.id}`}>Catatan evaluasi trainer</Label>
           <Textarea
             id={`evaluation-${plan.id}`}
             name="evalMessage"
@@ -466,7 +466,7 @@ export function OverridePlanForm({ plan }) {
 
         {/* Mode Switcher: Visual vs Raw JSON */}
         <div className="flex items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <span className="text-xs font-semibold text-zinc-400">
             Data Program AI
           </span>
           <div className="inline-flex rounded-lg border border-white/10 bg-[#181B1D] p-0.5 text-xs">
@@ -499,7 +499,7 @@ export function OverridePlanForm({ plan }) {
         {mode === "visual" ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <Label htmlFor={`summary-${plan.id}`}>Ringkasan Fokus Mingguan</Label>
+              <Label htmlFor={`summary-${plan.id}`}>Ringkasan fokus mingguan</Label>
               <Input
                 id={`summary-${plan.id}`}
                 type="text"
@@ -513,7 +513,7 @@ export function OverridePlanForm({ plan }) {
               />
             </div>
             <div>
-              <Label htmlFor={`steps-${plan.id}`}>Target Langkah Harian</Label>
+              <Label htmlFor={`steps-${plan.id}`}>Target langkah harian</Label>
               <Input
                 id={`steps-${plan.id}`}
                 type="number"
@@ -571,7 +571,7 @@ export function OverridePlanForm({ plan }) {
             size="sm"
             disabled={isLocked || Boolean(jsonError)}
           >
-            Simpan Override
+            Simpan perubahan
           </SubmitButton>
         </div>
 

@@ -15,8 +15,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "FlowFits — Trainer Studio",
-  description: "Better Plan, Healthier You",
+  title: "FlowFits | Trainer Studio",
+  description: "Program latihan dan nutrisi yang lebih terarah.",
 };
 
 export default function RootLayout({ children }) {

@@ -1,32 +1,65 @@
 @import "tailwindcss";
 
+/* Alasan desain (R-31):
+   Tema gelap tetap: dashboard ini alat pemantauan yang dipakai trainer di gym
+   dan malam hari, dan aplikasi klien di mobile juga gelap.
+   Tekan teal #12E6DF hanya satu merek di seluruh produk, dipakai untuk aksi utama
+   dan status aktif, bukan untuk semua ikon dan label.
+   Radius: 8px kontrol, 12px panel, 16px kartu besar. Pill hanya untuk status. */
+
 :root {
-  --background: #101213;
-  --foreground: #ffffff;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-card: 1rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--ff-bg);
+  --color-foreground: var(--ff-text);
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-jetbrains);
 
-  --color-primary: #12E6DF;
-  --color-primary-dark: #0F7C80;
-  --color-primary-hover: #67F2ED;
-
-  --color-surface-1: #101213;
-  --color-surface-2: #141718;
-  --color-surface-3: #181B1D;
-  --color-surface-4: #1E2224;
-  --color-surface-5: #2B2E33;
-  --color-surface-6: #3F4349;
+  --color-primary: var(--ff-primary);
+  --color-primary-dark: var(--ff-primary-dark);
+  --color-primary-hover: #67f2ed;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--ff-bg);
+  color: var(--ff-text);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Semua kontrol yang bisa dipakai harus terlihat bisa dipakai (R-39). */
+a[href],
+button:not(:disabled),
+summary,
+label[for],
+select:not(:disabled),
+input[type="checkbox"],
+input[type="radio"],
+[role="button"],
+[role="tab"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+/* Satu indikator fokus untuk seluruh aplikasi (R-32). */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
 }
 
 /* Custom scrollbar for dark theme */
@@ -54,6 +87,7 @@ body {
   --ff-primary-dark: #0f7c80;
   --ff-text: #ffffff;
   --ff-text-muted: #a1a1aa;
+  --ff-text-dim: #9ca3af;
   --ff-border: rgba(255, 255, 255, 0.08);
 
   /* Typography */
@@ -99,6 +133,12 @@ body {
   gap: var(--ff-space-3);
   padding: var(--ff-space-8);
   text-align: center;
+}
+
+/* Empty state di dalam panel tidak perlu setinggi halaman. */
+.panel .state-page {
+  min-height: 0;
+  padding: var(--ff-space-6) var(--ff-space-4);
 }
 
 /* ===== SKELETON LOADING ===== */
@@ -175,6 +215,15 @@ body {
   .skeleton::after {
     animation: none;
   }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ===== DASHBOARD SHELL (pola Nada: drawer + hamburger) ===== */
@@ -232,8 +281,10 @@ body {
 }
 
 .nav-link.active {
-  background: rgba(18, 230, 223, 0.1);
+  background: rgba(18, 230, 223, 0.12);
   color: var(--ff-primary);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ff-primary);
 }
 
 .sidebar-profile {
@@ -396,8 +447,6 @@ body {
 .eyebrow {
   font-size: var(--ff-font-sm);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--ff-primary);
 }
 
@@ -426,8 +475,8 @@ body {
 
 .panel {
   border: 1px solid var(--ff-border);
-  border-radius: 0.75rem;
-  background: #1b2020;
+  border-radius: var(--radius-panel);
+  background: var(--ff-surface);
   padding: var(--ff-space-4);
 }
 
@@ -528,19 +577,11 @@ body {
   }
 }
 
-/* Eyebrow */
+/* Label kecil di atas judul kartu auth, bukan pill dekoratif (R-09). */
 .auth-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ff-space-2);
-  border: 1px solid rgba(18, 230, 223, 0.3);
-  border-radius: 999px;
-  background: rgba(18, 230, 223, 0.08);
-  padding: 0.2rem var(--ff-space-3);
-  font-size: 0.65rem;
+  display: inline-block;
+  font-size: var(--ff-font-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--ff-primary);
 }
 
@@ -642,10 +683,14 @@ body {
   padding-right: 2.75rem;
 }
 
-.auth-input-wrap input:focus {
-  outline: none;
+.auth-input-wrap input:focus-visible {
   border-color: var(--ff-primary);
-  box-shadow: 0 0 0 2px rgba(18, 230, 223, 0.22);
+  outline: 2px solid var(--ff-primary);
+  outline-offset: 2px;
+}
+
+.auth-input-wrap input:focus:not(:focus-visible) {
+  border-color: var(--ff-primary);
 }
 
 /* Left icon inside input */

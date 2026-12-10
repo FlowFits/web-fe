@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Search, Users } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { serverGet } from "../../../lib/server-api";
 import {
   Badge,
@@ -14,13 +14,13 @@ import { EmptyState } from "../../../components/empty-state";
 import ClientInviteManager from "./client-invite-manager";
 
 export const metadata = {
-  title: "Daftar Klien | FlowFits",
+  title: "Klien | FlowFits",
 };
 
 function statusBadge(status) {
-  if (status === "green") return { variant: "success", label: "On Track" };
-  if (status === "yellow") return { variant: "warning", label: "Perlu Pantauan" };
-  if (status === "red") return { variant: "danger", label: "Butuh Perhatian" };
+  if (status === "green") return { variant: "success", label: "Sesuai target" };
+  if (status === "yellow") return { variant: "warning", label: "Perlu dipantau" };
+  if (status === "red") return { variant: "danger", label: "Perlu perhatian" };
   return { variant: "neutral", label: "Aktif" };
 }
 
@@ -62,14 +62,14 @@ export default async function ClientsPage({ searchParams }) {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-            MANAJEMEN KLIEN
+          <p className="text-sm font-semibold text-[#12E6DF]">
+            Manajemen klien
           </p>
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-            Semua Klien Binaan
+            Semua klien binaan
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Kelola klien aktif, bagikan kode coach, dan tinjau permintaan koneksi masuk.
+            Kelola klien aktif, bagikan kode trainer, dan tinjau permintaan koneksi masuk.
           </p>
         </div>
 
@@ -100,14 +100,14 @@ export default async function ClientsPage({ searchParams }) {
       )}
 
       {/* Client list */}
-      <Card aria-live="polite">
+      <Card>
         <CardHeader>
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#12E6DF]/12 text-[#12E6DF]">
               <Users className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <CardTitle>Daftar Klien Aktif</CardTitle>
+              <CardTitle>Daftar klien aktif</CardTitle>
               <CardDescription>
                 Pilih klien untuk melihat profil kesehatan, jadwal latihan, dan progres 30 hari.
               </CardDescription>
@@ -123,22 +123,28 @@ export default async function ClientsPage({ searchParams }) {
             </div>
           ) : clients.length === 0 ? (
             <EmptyState
-              icon={Users}
-              title="Belum Ada Klien Binaan"
-              description='Gunakan tombol "Undang Klien" atau bagikan Kode Coach di atas untuk mulai membina klien.'
+              title="Belum ada klien binaan"
+              description='Gunakan tombol "Undang klien" atau bagikan kode trainer di atas untuk mulai membina klien.'
+              action={
+                <Link
+                  href="/clients?invite=1"
+                  className="inline-flex items-center rounded-lg bg-[#12E6DF] px-4 py-2 text-xs font-semibold text-[#0A1011] hover:bg-[#52EFEA]"
+                >
+                  Undang klien
+                </Link>
+              }
             />
           ) : filteredClients.length === 0 ? (
             <div className="py-6 text-center">
               <EmptyState
-                icon={Search}
-                title="Klien Tidak Ditemukan"
+                title="Klien tidak ditemukan"
                 description={`Tidak ada klien yang cocok dengan pencarian "${searchQuery}".`}
               />
               <Link
                 href="/clients"
                 className="mt-4 inline-flex h-10 items-center justify-center rounded-xl bg-[#12E6DF] px-4 text-xs font-bold text-[#0A1011] transition hover:bg-[#52EFEA]"
               >
-                Lihat Semua Klien
+                Lihat semua klien
               </Link>
             </div>
           ) : (
@@ -171,7 +177,7 @@ export default async function ClientsPage({ searchParams }) {
                           {client.client_email}
                         </p>
                         {typeof rate === "number" && (
-                          <p className="mt-1 font-mono text-[11px] text-zinc-500">
+                          <p className="mt-1 font-mono text-xs text-zinc-400">
                             Kepatuhan 7 hari: {rate}%
                           </p>
                         )}
@@ -184,7 +190,6 @@ export default async function ClientsPage({ searchParams }) {
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-[#181B1D] px-3 py-2 text-xs font-semibold text-[#12E6DF] transition hover:border-[#12E6DF]/40 hover:bg-[#12E6DF]/10"
                       >
                         <span>Detail</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     )}
                   </div>

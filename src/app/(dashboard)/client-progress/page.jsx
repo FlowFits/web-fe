@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { serverGet } from "../../../lib/server-api";
 import { CalendarDays, Footprints, TrendingUp, Users, Weight } from "lucide-react";
 import {
@@ -12,6 +13,10 @@ import {
 } from "../../../components/ui";
 import { EmptyState } from "../../../components/empty-state";
 import { ClientProgressSelector, ProgressAreaChart } from "./progress-charts";
+
+export const metadata = {
+  title: "Progres klien | FlowFits",
+};
 
 function formatNumber(value, decimals = 0) {
   return Number(value ?? 0).toLocaleString("id-ID", {
@@ -126,8 +131,8 @@ export default async function ClientProgressPage({ searchParams }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#12E6DF]">
-            PEMANTAUAN PROGRES
+          <p className="text-sm font-semibold text-[#12E6DF]">
+            Pemantauan progres
           </p>
           <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             Progres Klien
@@ -163,8 +168,16 @@ export default async function ClientProgressPage({ searchParams }) {
       {!clientsError && clients.length === 0 && (
         <EmptyState
           icon={Users}
-          title="Belum Ada Klien"
+          title="Belum ada klien"
           description="Tambahkan klien terlebih dahulu untuk memantau grafik berat badan dan langkah harian."
+          action={
+            <Link
+              href="/clients"
+              className="inline-flex items-center rounded-lg bg-[#12E6DF] px-4 py-2 text-xs font-semibold text-[#0A1011] hover:bg-[#52EFEA]"
+            >
+              Buka halaman klien
+            </Link>
+          }
         />
       )}
 
@@ -216,7 +229,7 @@ export default async function ClientProgressPage({ searchParams }) {
               {/* Interactive Recharts Area Charts */}
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
                 <ProgressAreaChart
-                  title="Tren Berat Badan"
+                  title="Tren berat badan"
                   description="Catatan berat badan dalam 30 hari terakhir."
                   data={weightHistory}
                   color="#12E6DF"
@@ -225,7 +238,7 @@ export default async function ClientProgressPage({ searchParams }) {
                   gradientId="weightGradient"
                 />
                 <ProgressAreaChart
-                  title="Langkah Harian"
+                  title="Langkah harian"
                   description="Jumlah langkah harian yang tercatat dari pedometer."
                   data={stepHistory}
                   color="#568FEB"
@@ -239,7 +252,7 @@ export default async function ClientProgressPage({ searchParams }) {
               <Card>
                 <CardHeader>
                   <div>
-                    <CardTitle>Riwayat Aktivitas Harian</CardTitle>
+                    <CardTitle>Riwayat aktivitas harian</CardTitle>
                     <CardDescription>
                       Catatan detail berat badan dan langkah harian klien.
                     </CardDescription>
@@ -250,16 +263,16 @@ export default async function ClientProgressPage({ searchParams }) {
                 <CardContent>
                   {combinedDates.length === 0 ? (
                     <EmptyState
-                      title="Belum Ada Catatan Harian"
+                      title="Belum ada catatan harian"
                       description="Data akan muncul setelah klien mencatat berat badan atau langkah di aplikasi mobile."
                     />
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-left text-sm">
                         <thead>
-                          <tr className="border-b border-white/[0.08] text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                          <tr className="border-b border-white/[0.08] text-xs font-semibold text-zinc-400">
                             <th className="py-3 pr-4">Tanggal</th>
-                            <th className="px-4 py-3">Berat Badan (kg)</th>
+                            <th className="px-4 py-3">Berat badan (kg)</th>
                             <th className="py-3 pl-4 text-right">Langkah</th>
                           </tr>
                         </thead>
