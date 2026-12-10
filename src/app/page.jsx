@@ -7,8 +7,6 @@ import {
   Check,
   ClipboardCheck,
   Dumbbell,
-  Flame,
-  Footprints,
   Monitor,
   Salad,
   Smartphone,
@@ -104,7 +102,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 lg:px-10">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <Logo />
-            <div className="min-w-0">
+            <div className="hidden min-w-0 sm:block">
               <p className="text-base font-extrabold leading-none tracking-tight sm:text-lg">
                 FlowFits
               </p>
@@ -142,7 +140,8 @@ export default function Home() {
               href="/get-started"
               className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#12E6DF] px-4 py-2 text-xs font-bold text-[#0A1011] transition hover:bg-[#52EFEA] sm:px-5 sm:py-2.5 sm:text-sm"
             >
-              Mulai dari aplikasi
+              <span className="sm:hidden">Mulai</span>
+              <span className="hidden sm:inline">Mulai dari aplikasi</span>
             </Link>
           </div>
         </div>
@@ -223,77 +222,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Contoh tampilan aplikasi klien. */}
-          <div className="relative mx-auto w-full max-w-[360px]">
-            <div className="relative rounded-2xl border border-white/12 bg-[#141718] p-5 shadow-[0_32px_80px_rgba(0,0,0,0.55)]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-[#12E6DF]">
-                    Hari ini, minggu 2
-                  </p>
-                  <p className="mt-0.5 text-lg font-bold text-white">Halo, Raka</p>
-                </div>
-                <span className="rounded-md border border-emerald-500/30 bg-emerald-500/12 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
-                  92% sesuai target
-                </span>
-              </div>
-
-              <div className="mt-5 rounded-xl border border-white/[0.08] border-l-[3px] border-l-[#12E6DF] bg-[#1E2124] p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#12E6DF]">
-                    Latihan aktif
-                  </span>
-                  <span className="font-mono text-xs text-zinc-400">45 mnt</span>
-                </div>
-                <p className="mt-1.5 text-base font-bold text-white">
-                  Latihan upper body
-                </p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  5 gerakan, dumbbell dan bodyweight
-                </p>
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full w-4/5 rounded-full bg-[#12E6DF]" />
-                </div>
-              </div>
-
-              <div className="mt-3.5 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-white/[0.08] bg-[#1E2124] p-3.5">
-                  <div className="flex items-center justify-between text-zinc-400">
-                    <span className="text-xs font-semibold">Langkah</span>
-                    <Footprints className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-                  </div>
-                  <p className="mt-2 font-mono text-xl font-bold tabular-nums text-white">
-                    8.420
-                  </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">Target 10.000</p>
-                </div>
-
-                <div className="rounded-xl border border-white/[0.08] bg-[#1E2124] p-3.5">
-                  <div className="flex items-center justify-between text-zinc-400">
-                    <span className="text-xs font-semibold">Kalori</span>
-                    <Flame className="h-3.5 w-3.5 text-[#12E6DF]" aria-hidden="true" />
-                  </div>
-                  <p className="mt-2 font-mono text-xl font-bold tabular-nums text-white">
-                    1.890
-                  </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">dari 2.150 kkal</p>
-                </div>
-              </div>
-
-              <div className="mt-3.5 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#181B1D] p-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#12E6DF]/12 text-[#12E6DF]">
-                  <Activity className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-white">
-                    Program disetujui trainer
-                  </p>
-                  <p className="truncate text-xs text-zinc-400">
-                    Protein +15 g untuk pemulihan
-                  </p>
-                </div>
-              </div>
-            </div>
+          {/* Contoh tampilan aplikasi di ponsel dan web. */}
+          <div className="relative mx-auto w-full max-w-[560px]">
+            <Image
+              src="/hero-app-mockup.png"
+              alt="Aplikasi FlowFits di ponsel dan dashboard web untuk memantau progres"
+              width={1239}
+              height={1027}
+              priority
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="h-auto w-full"
+            />
             <p className="mt-3 text-center text-xs text-zinc-400">
               Contoh tampilan aplikasi, bukan data pengguna.
             </p>
