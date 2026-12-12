@@ -1,12 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { DashboardSidebar } from "./dashboard-sidebar";
 import { DashboardTopbar } from "./dashboard-topbar";
+import { useUser } from "../lib/api";
+import {
+  getDefaultRouteForRole,
+  isRouteAllowedForRole,
+  normalizeRole,
+} from "../lib/rbac";
 
 export function DashboardShell({ children, initialUser = null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const asideRef = useRef(null);
+  const pathname = usePathname();
+  const router = useRouter();
+  const storedUser = useUser();
+  const user = storedUser || initialUser;
+  const role = normalizeRole(user?.role);
+
+  const isAllowed = !role || isRouteAllowedForRole(pathname, role);
 
   // Drawer mobile: Escape menutup, fokus pindah ke navigasi lalu kembali (R-32).
   useEffect(() => {
@@ -43,6 +57,12 @@ export function DashboardShell({ children, initialUser = null }) {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (role && !isAllowed) {
+      router.replace(getDefaultRouteForRole(role));
+    }
+  }, [role, isAllowed, router]);
+
   return (
     <div className="relative flex min-h-screen bg-[#101213] text-white">
       {menuOpen && (
@@ -67,11 +87,12 @@ export function DashboardShell({ children, initialUser = null }) {
 
       <section className="relative z-10 flex min-w-0 flex-1 flex-col md:pl-[264px]">
         <DashboardTopbar
+          initialUser={initialUser}
           menuOpen={menuOpen}
           onMenuToggle={() => setMenuOpen((open) => !open)}
         />
         <main className="page-content flex-1 py-6 pb-10">
-          {children}
+          {isAllowed ? children : null}
         </main>
       </section>
     </div>

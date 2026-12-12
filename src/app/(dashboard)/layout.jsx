@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { DashboardShell } from "../../components/dashboard-shell";
 import { serverGet } from "../../lib/server-api";
+import { ROLES, getDefaultRouteForRole, normalizeRole } from "../../lib/rbac";
 
 export default async function DashboardLayout({ children }) {
   let user;
@@ -16,9 +17,15 @@ export default async function DashboardLayout({ children }) {
     throw error;
   }
 
+  const role = normalizeRole(user?.role);
+
   // Pastikan hanya TRAINER atau ADMIN yang dapat mengakses dashboard web.
-  if (!user || (user.role !== "TRAINER" && user.role !== "ADMIN")) {
+  if (!role) {
     redirect("/login");
+  }
+
+  if (role === ROLES.CLIENT) {
+    redirect(getDefaultRouteForRole(role));
   }
 
   return <DashboardShell initialUser={user}>{children}</DashboardShell>;
