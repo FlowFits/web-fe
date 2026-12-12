@@ -125,9 +125,13 @@ export async function api(
   { method = "GET", body, headers = {} } = {}
 ) {
   const token = getToken();
+  // FormData (mis. upload avatar) tidak boleh di-JSON-kan atau diberi
+  // Content-Type manual; browser yang menulis boundary-nya.
+  const isFormData =
+    typeof FormData !== "undefined" && body instanceof FormData;
 
   const finalHeaders = {
-    "Content-Type": "application/json",
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...headers,
   };
 
@@ -138,7 +142,12 @@ export async function api(
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers: finalHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+          ? body
+          : JSON.stringify(body),
   });
 
   let json = null;
@@ -202,6 +211,16 @@ export async function register({ fullName, email, password, role, trainerCode })
   await setSession(token, user);
 
   return user;
+}
+
+// Upload avatar (multipart, field "avatar"; backend menyimpannya ke Cloudinary)
+export async function uploadAvatar(userId, file) {
+  const form = new FormData();
+  form.append("avatar", file);
+  return api(`/users/${encodeURIComponent(userId)}/avatar`, {
+    method: "POST",
+    body: form,
+  });
 }
 
 // Get current user

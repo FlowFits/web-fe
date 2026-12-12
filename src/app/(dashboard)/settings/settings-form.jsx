@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Save, ShieldCheck, UserCircle } from "lucide-react";
 import { toast } from "sonner";
-import { api, logout, updateStoredUser, useUser } from "../../../lib/api";
+import { api, logout, updateStoredUser, uploadAvatar, useUser } from "../../../lib/api";
 import {
   Badge,
   Button,
@@ -25,15 +25,45 @@ export default function SettingsForm({ initialUser = null }) {
   const defaultName =
     user?.fullName || user?.full_name || user?.name || "";
   const defaultAvatar = user?.avatarUrl || user?.avatar_url || "";
+  const userId = user?.id ?? user?.userId ?? user?.user_id;
 
   const [fullName, setFullName] = useState(defaultName);
-  const [avatarUrl, setAvatarUrl] = useState(defaultAvatar);
+  const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
+  async function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!userId) {
+      toast.error("ID akun tidak ditemukan. Silakan login kembali.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Ukuran foto maksimal 2 MB.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const response = await uploadAvatar(userId, file);
+      const updatedUser = { ...user, ...(response?.data?.user || {}) };
+      updateStoredUser(updatedUser);
+      setAvatarPreview(updatedUser.avatar_url || updatedUser.avatarUrl || "");
+      toast.success("Foto profil berhasil diperbarui.");
+    } catch (err) {
+      toast.error(err.message || "Gagal mengunggah foto profil.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleSave(event) {
     event.preventDefault();
-    const userId = user?.id ?? user?.userId ?? user?.user_id;
 
     if (!userId) {
       toast.error("ID akun tidak ditemukan. Silakan login kembali.");
@@ -51,7 +81,6 @@ export default function SettingsForm({ initialUser = null }) {
         method: "PUT",
         body: {
           fullName: fullName.trim(),
-          avatarUrl: avatarUrl.trim() || null,
         },
       });
 
@@ -60,8 +89,6 @@ export default function SettingsForm({ initialUser = null }) {
         ...(response?.data?.user || {}),
         fullName: fullName.trim(),
         full_name: fullName.trim(),
-        avatarUrl: avatarUrl.trim() || null,
-        avatar_url: avatarUrl.trim() || null,
       };
 
       updateStoredUser(updatedUser);
@@ -111,7 +138,7 @@ export default function SettingsForm({ initialUser = null }) {
             <div>
               <CardTitle>Informasi profil</CardTitle>
               <CardDescription>
-                Perbarui nama tampilan dan tautan foto profil Anda.
+                Perbarui nama tampilan dan foto profil Anda.
               </CardDescription>
             </div>
           </div>
@@ -143,14 +170,36 @@ export default function SettingsForm({ initialUser = null }) {
             </div>
 
             <div>
-              <Label htmlFor="avatarUrl">URL foto profil (opsional)</Label>
-              <Input
-                id="avatarUrl"
-                type="url"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="https://..."
-              />
+              <Label htmlFor="avatar">Foto profil</Label>
+              <div className="mt-1.5 flex items-center gap-3">
+                {avatarPreview ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarPreview}
+                    alt="Foto profil"
+                    className="h-14 w-14 shrink-0 rounded-full border border-white/10 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-500">
+                    <UserCircle className="h-7 w-7" aria-hidden="true" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <Input
+                    id="avatar"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleAvatarChange}
+                    disabled={uploading}
+                    className="cursor-pointer text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#12E6DF] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#0A1011]"
+                  />
+                  <p className="mt-1 text-xs text-zinc-500">
+                    {uploading
+                      ? "Mengunggah foto…"
+                      : "JPG, PNG, atau WebP. Maksimal 2 MB."}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="pt-2">
