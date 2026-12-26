@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LogOut, Save, ShieldCheck, UserCircle } from "lucide-react";
+import { Loader2, LogOut, Save, ShieldCheck, Trash2, UserCircle } from "lucide-react";
 import { toast } from "sonner";
-import { api, logout, updateStoredUser, uploadAvatar, useUser } from "../../../lib/api";
+import {
+  api,
+  logout,
+  removeAvatar,
+  updateStoredUser,
+  uploadAvatar,
+  useUser,
+} from "../../../lib/api";
 import {
   Badge,
   Button,
@@ -34,9 +41,11 @@ export default function SettingsForm({ initialUser = null }) {
   const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const showAvatar = avatarPreview && failedAvatarUrl !== avatarPreview;
+  const avatarBusy = uploading || removing;
 
   async function handleAvatarChange(event) {
     const file = event.target.files?.[0];
@@ -70,6 +79,32 @@ export default function SettingsForm({ initialUser = null }) {
       toast.error(err.message || "Gagal mengunggah foto profil.");
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!userId) {
+      toast.error("ID akun tidak ditemukan. Silakan login kembali.");
+      return;
+    }
+
+    setRemoving(true);
+    try {
+      const response = await removeAvatar(userId);
+      const updatedUser = {
+        ...user,
+        ...(response?.data?.user || {}),
+        avatarUrl: null,
+        avatar_url: null,
+      };
+      updateStoredUser(updatedUser);
+      setAvatarPreview("");
+      setFailedAvatarUrl("");
+      toast.success("Foto profil berhasil dihapus.");
+    } catch (err) {
+      toast.error(err.message || "Gagal menghapus foto profil.");
+    } finally {
+      setRemoving(false);
     }
   }
 
@@ -214,7 +249,7 @@ export default function SettingsForm({ initialUser = null }) {
                     type="file"
                     accept={ALLOWED_AVATAR_TYPES.join(",")}
                     onChange={handleAvatarChange}
-                    disabled={uploading}
+                    disabled={avatarBusy}
                     className="cursor-pointer text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#12E6DF] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#0A1011]"
                   />
                   <p
@@ -224,14 +259,34 @@ export default function SettingsForm({ initialUser = null }) {
                   >
                     {uploading
                       ? "Mengunggah foto..."
-                      : "JPG, PNG, atau WebP, maksimal 2 MB. Foto langsung tersimpan setelah dipilih."}
+                      : removing
+                        ? "Menghapus foto..."
+                        : "JPG, PNG, atau WebP, maksimal 2 MB. Foto langsung tersimpan setelah dipilih."}
                   </p>
+                  {avatarPreview && (
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      loading={removing}
+                      disabled={avatarBusy}
+                      onClick={handleRemoveAvatar}
+                      className="mt-2"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Hapus foto</span>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
 
             <div className="pt-2">
-              <Button type="submit" loading={saving}>
+              <Button
+                type="submit"
+                loading={saving}
+                disabled={avatarBusy}
+              >
                 <Save className="h-4 w-4" aria-hidden="true" />
                 <span>Simpan perubahan</span>
               </Button>

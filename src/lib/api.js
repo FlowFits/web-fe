@@ -223,6 +223,13 @@ export async function uploadAvatar(userId, file) {
   });
 }
 
+// Hapus avatar user (sekaligus menghapus file di Cloudinary jika ada)
+export async function removeAvatar(userId) {
+  return api(`/users/${encodeURIComponent(userId)}/avatar`, {
+    method: "DELETE",
+  });
+}
+
 // Get current user
 export async function fetchMe() {
   const res = await api("/auth/me");

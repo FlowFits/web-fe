@@ -30,7 +30,7 @@
 - **Client Progress (`/client-progress`) & Analytics (`/analytics`)**: Grafik tren berat badan, langkah harian, dan laporan kepatuhan mingguan.
 - **Workout Library (`/workout-library`)**: Katalog latihan dari `GET /api/v1/exercises` dengan filter nama, bagian tubuh, alat, dan tingkat kesulitan, plus CRUD latihan untuk admin.
 - **AI Plan Reviewer (`/ai-plan-reviewer`)**: Generate plan mingguan berbasis AI, review draft, approve, override manual, publish, lock, serta riwayat versi dan laporan mingguan.
-- **Settings & Profile (`/settings`)**: Pembaruan nama lengkap, avatar URL, dan manajemen sesi akun.
+- **Settings & Profile (`/settings`)**: Pembaruan nama lengkap, upload/hapus foto profil (avatar) ke Cloudinary untuk trainer/admin, dan manajemen sesi akun.
 - **Topbar Search & Live Notifications**: Pencarian cepat klien dan popover notifikasi untuk plan yang menunggu review serta undangan klien yang masih pending.
 
 ---
@@ -84,7 +84,7 @@ web-fe/
 ## Endpoint Backend yang Digunakan (`web-be`)
 
 - **Auth:** `POST /auth/login`, `POST /auth/register`, `POST /auth/logout`, `POST /auth/otp/send`, `POST /auth/reset-password`, `GET /auth/me`
-- **Users & Clients:** `GET/POST/PUT/DELETE /users` (`GET /users?q=&role=&limit=&offset=`), `GET /trainer/clients`, `GET/POST /trainer/invites`
+- **Users & Clients:** `GET/POST/PUT/DELETE /users` (`GET /users?q=&role=&limit=&offset=`), `POST/DELETE /users/:id/avatar` (multipart field `avatar`, maks 2MB, JPEG/PNG/WebP), `GET /trainer/clients`, `GET/POST /trainer/invites`
 - **Health & Progress:** `GET /health-profile`, `GET /daily-logs`, `GET /clients/:clientId/stats`, `GET /today`
 - **Weekly Reports:** `GET /weekly-reports`, `POST /weekly-reports/generate`, `GET/PATCH/DELETE /weekly-reports/:id`
 - **Plans & AI Reviewer:** `GET/POST /weekly-plans`, `GET/DELETE /weekly-plans/:id`, `PATCH /weekly-plans/:id/approve`, `PUT /weekly-plans/:id/override`, `POST /weekly-plans/:id/publish`, `POST /weekly-plans/:id/lock`, `GET /weekly-plans/:id/versions`, `GET /weekly-plans/:id/reports`, `POST /ai/weekly-plans/generate`
