@@ -34,6 +34,8 @@ export const config = {
     "/nutrition-plans/:path*",
     "/settings/:path*",
     "/users/:path*",
+    "/weekly-plans/:path*",
+    "/weekly-reports/:path*",
     "/workout-library/:path*",
     "/food-library/:path*",
   ],

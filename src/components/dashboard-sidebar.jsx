@@ -5,8 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
 import {
   BarChart3,
+  CalendarRange,
   ClipboardCheck,
   Dumbbell,
+  FileBarChart2,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -34,6 +36,8 @@ const ICON_MAP = {
   Utensils,
   LineChart,
   BarChart3,
+  CalendarRange,
+  FileBarChart2,
   Dumbbell,
   Salad,
   ClipboardCheck,
