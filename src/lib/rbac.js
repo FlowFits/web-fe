@@ -37,6 +37,18 @@ export const NAV_ITEMS = [
     allowedRoles: [ROLES.ADMIN],
   },
   {
+    href: "/weekly-plans",
+    label: "Weekly plans",
+    icon: "CalendarRange",
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
+    href: "/weekly-reports",
+    label: "Weekly reports",
+    icon: "FileBarChart2",
+    allowedRoles: [ROLES.ADMIN],
+  },
+  {
     href: "/nutrition-plans",
     label: "Nutrisi dan makro",
     icon: "Utensils",
