@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Save, ShieldCheck, UserCircle } from "lucide-react";
+import { Loader2, LogOut, Save, ShieldCheck, UserCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api, logout, updateStoredUser, uploadAvatar, useUser } from "../../../lib/api";
 import {
@@ -17,6 +17,9 @@ import {
   Label,
 } from "../../../components/ui";
 
+const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
 export default function SettingsForm({ initialUser = null }) {
   const router = useRouter();
   const storedUser = useUser();
@@ -29,9 +32,11 @@ export default function SettingsForm({ initialUser = null }) {
 
   const [fullName, setFullName] = useState(defaultName);
   const [avatarPreview, setAvatarPreview] = useState(defaultAvatar);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const showAvatar = avatarPreview && failedAvatarUrl !== avatarPreview;
 
   async function handleAvatarChange(event) {
     const file = event.target.files?.[0];
@@ -43,7 +48,12 @@ export default function SettingsForm({ initialUser = null }) {
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      toast.error("Format foto harus JPG, PNG, atau WebP.");
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
       toast.error("Ukuran foto maksimal 2 MB.");
       return;
     }
@@ -54,6 +64,7 @@ export default function SettingsForm({ initialUser = null }) {
       const updatedUser = { ...user, ...(response?.data?.user || {}) };
       updateStoredUser(updatedUser);
       setAvatarPreview(updatedUser.avatar_url || updatedUser.avatarUrl || "");
+      setFailedAvatarUrl("");
       toast.success("Foto profil berhasil diperbarui.");
     } catch (err) {
       toast.error(err.message || "Gagal mengunggah foto profil.");
@@ -172,31 +183,48 @@ export default function SettingsForm({ initialUser = null }) {
             <div>
               <Label htmlFor="avatar">Foto profil</Label>
               <div className="mt-1.5 flex items-center gap-3">
-                {avatarPreview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={avatarPreview}
-                    alt="Foto profil"
-                    className="h-14 w-14 shrink-0 rounded-full border border-white/10 object-cover"
-                  />
-                ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-500">
-                    <UserCircle className="h-7 w-7" aria-hidden="true" />
-                  </div>
-                )}
+                <div className="relative h-14 w-14 shrink-0">
+                  {showAvatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatarPreview}
+                      alt="Foto profil"
+                      width={56}
+                      height={56}
+                      onError={() => setFailedAvatarUrl(avatarPreview)}
+                      className="h-14 w-14 rounded-full border border-white/10 object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-500">
+                      <UserCircle className="h-7 w-7" aria-hidden="true" />
+                    </div>
+                  )}
+                  {uploading && (
+                    <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/60">
+                      <Loader2
+                        className="h-5 w-5 animate-spin text-[#12E6DF]"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  )}
+                </div>
                 <div className="min-w-0 flex-1">
                   <Input
                     id="avatar"
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept={ALLOWED_AVATAR_TYPES.join(",")}
                     onChange={handleAvatarChange}
                     disabled={uploading}
                     className="cursor-pointer text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#12E6DF] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#0A1011]"
                   />
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="mt-1 text-xs text-zinc-400"
+                  >
                     {uploading
-                      ? "Mengunggah foto…"
-                      : "JPG, PNG, atau WebP. Maksimal 2 MB."}
+                      ? "Mengunggah foto..."
+                      : "JPG, PNG, atau WebP, maksimal 2 MB. Foto langsung tersimpan setelah dipilih."}
                   </p>
                 </div>
               </div>
