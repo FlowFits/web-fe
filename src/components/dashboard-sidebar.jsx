@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Brand } from "./brand";
@@ -48,6 +49,7 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
   const pathname = usePathname();
   const router = useRouter();
   const storedUser = useUser();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
   const user = storedUser || initialUser;
 
   async function handleLogout() {
@@ -61,6 +63,9 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
   const isAdmin = role === ROLES.ADMIN;
   const visibleNavigation = filterNavigationByRole(NAV_ITEMS, role);
   const brandHref = getDefaultRouteForRole(role);
+
+  const avatarUrl = user?.avatar_url || user?.avatarUrl || "";
+  const showAvatar = Boolean(avatarUrl) && failedAvatarUrl !== avatarUrl;
 
   const displayName =
     user?.full_name ||
@@ -146,9 +151,21 @@ export function DashboardSidebar({ onNavigate, initialUser = null }) {
 
       <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#1A1E20] p-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#12E6DF]/30 bg-[#12E6DF]/15 text-xs font-bold text-[#12E6DF]">
-            {initials || "PT"}
-          </div>
+          {showAvatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={avatarUrl}
+              alt=""
+              width={36}
+              height={36}
+              onError={() => setFailedAvatarUrl(avatarUrl)}
+              className="h-9 w-9 shrink-0 rounded-xl border border-[#12E6DF]/30 object-cover"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#12E6DF]/30 bg-[#12E6DF]/15 text-xs font-bold text-[#12E6DF]">
+              {initials || "PT"}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-semibold text-white">
               {displayName}
